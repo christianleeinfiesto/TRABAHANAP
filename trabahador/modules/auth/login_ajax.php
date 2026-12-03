@@ -1,0 +1,129 @@
+<?php
+session_start();
+require_once '../../includes/config.php';
+require_once '../../includes/auth.php';
+
+header('Content-Type: application/json');
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    echo json_encode(['success' => false, 'message' => 'Invalid request method.']);
+    exit;
+}
+
+$identifier = trim($_POST['login'] ?? $_POST['email'] ?? '');
+$password = $_POST['password'] ?? '';
+$redirect = trim($_POST['redirect'] ?? '');
+
+if ($identifier === '' || $password === '') {
+    echo json_encode(['success' => false, 'message' => 'Email/phone number and password are required.']);
+    exit;
+}
+
+$user = null;
+
+if (strpos($identifier, '@') !== false) {
+    // ---- Login with email ----
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
+    $stmt->execute([$identifier]);
+    $found = $stmt->fetch(PDO::FETCH_ASSOC);
+    if ($found && password_verify($password, $found['password'])) {
+        $user = $found;
+    }
+} else {
+    // ---- Login with phone number ----
+    // Accepts 09171234567, 9171234567, 639171234567, +63 917 123 4567, 0917-123-4567
+    $digits = preg_replace('/\D/', '', $identifier);
+    if (strlen($digits) === 12 && str_starts_with($digits, '63')) {
+        $digits = '0' . substr($digits, 2);
+    } elseif (strlen($digits) === 10 && str_starts_with($digits, '9')) {
+        $digits = '0' . $digits;
+    }
+
+    if ($digits !== '') {
+        $variants = [$digits];
+        if (str_starts_with($digits, '0')) {
+            $variants[] = '63' . substr($digits, 1);
+        }
+        $placeholders = implode(',', array_fill(0, count($variants), '?'));
+        // Compare against the stored number with spaces, dashes and "+" removed
+        $stmt = $pdo->prepare("
+            SELECT * FROM users
+            WHERE REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', '') IN ($placeholders)
+        ");
+        $stmt->execute($variants);
+
+        // A phone number may belong to more than one account – accept only if exactly one password matches
+        $matches = array_values(array_filter(
+            $stmt->fetchAll(PDO::FETCH_ASSOC),
+            fn($u) => password_verify($password, $u['password'])
+        ));
+        if (count($matches) === 1) {
+            $user = $matches[0];
+        } elseif (count($matches) > 1) {
+            echo json_encode(['success' => false, 'message' => 'This phone number is linked to more than one account. Please log in with your email instead.']);
+            exit;
+        }
+    }
+}
+
+if (!$user) {
+    echo json_encode(['success' => false, 'message' => 'Invalid email/phone number or password.']);
+    exit;
+}
+
+// Banned by an admin (e.g. after repeated reports)
+if (!empty($user['is_banned'])) {
+    echo json_encode(['success' => false, 'message' => 'This account has been suspended by the TrabaHanap admin after reports from other users were confirmed. Contact support if you think this is a mistake.']);
+    exit;
+}
+
+// ==============================================
+// REDIRECT LOGIC - CORRECTED PATHS
+// ==============================================
+
+$role = $user['role'];
+// Correct path: modules/client/dashboard.php or modules/worker/dashboard.php
+$roleDashboard = 'modules/' . $role . '/dashboard.php';
+$finalRedirect = $roleDashboard;
+
+if (!empty($redirect)) {
+    // Allow only specific pages
+    $allowed_pages = ['view_job.php', 'dashboard.php', 'job_details.php', 'post_job.php', 'my_jobs.php', 'profile.php'];
+    foreach ($allowed_pages as $page) {
+        if (strpos($redirect, $page) !== false) {
+            $finalRedirect = ltrim($redirect, '/');
+            break;
+        }
+    }
+}
+
+// ==============================================
+// 2FA (Supabase email code) – password was correct, now ask for the code
+// ==============================================
+if (twoFactorEnabled()) {
+    if (!supabaseSendEmailOtp($user['email'])) {
+        echo json_encode(['success' => false, 'message' => 'Could not send the verification code. Please try again in a minute.']);
+        exit;
+    }
+
+    $_SESSION['pending_2fa'] = [
+        'user_id'  => $user['id'],
+        'email'    => $user['email'],
+        'redirect' => $finalRedirect,
+        'expires'  => time() + 600,   // 10 minutes
+        'attempts' => 0,
+        'sent_at'  => time(),
+    ];
+
+    echo json_encode([
+        'success'      => true,
+        'requires_2fa' => true,
+        'message'      => 'We sent a verification code to ' . maskEmail($user['email']) . '.',
+    ]);
+    exit;
+}
+
+// Login success (2FA off)
+completeLogin($user);
+echo json_encode(['success' => true, 'message' => 'Login successful.', 'redirect' => $finalRedirect]);
+exit;

@@ -1,0 +1,4 @@
+2026-12-03 14:04:24 | cURL error on /auth/v1/settings: SSL certificate problem: unable to get local issuer certificate
+2026-12-03 14:04:24 | cURL error on /realtime/v1/api/broadcast: SSL certificate problem: unable to get local issuer certificate
+2026-12-03 14:04:50 | cURL error on /auth/v1/settings: SSL certificate problem: unable to get local issuer certificate
+2026-12-03 14:04:50 | cURL error on /realtime/v1/api/broadcast: SSL certificate problem: unable to get local issuer certificate

@@ -1,0 +1,15 @@
+2026-09-11 09:11:19 - TO: 09138761027 | MSG: TrabaHanap: New job 'Jasper's Electrical Units' matching your skills! Budget: ₱1,200.00. Check the app for details.
+2026-10-09 06:15:52 - TO: 09811997720 | MSG: TrabaHanap: New job 'clarclar' matching your skills! Budget: ₱11,999.98. Check the app for details.
+2026-10-16 02:17:51 - TO: 09138761027 | MSG: TrabaHanap: New job 'Jasper electrical company' matching your skills! Budget: ₱2,000.00. Check the app for details.
+[2026-11-17 03:03:34] TO: 09123456789 | MSG: Your TrabaHanap verification code is: 477691. Valid for 5 minutes.
+[2026-11-17 03:06:45] TO: 09569844513 | MSG: Welcome to TrabaHanap! Your verification code is: 943242
+2026-11-17 03:17:19 | TO: 639639852917 | Textbelt Response: {"success":false,"error":"Sorry, free SMS are disabled for this country due to abuse."}
+2026-11-23 01:45:57 | TO: 639302189794 | Textbelt Response: {"success":false,"error":"Sorry, free SMS are disabled for this country due to abuse."}
+2026-11-23 01:47:44 | TO: 639569844513 | Textbelt Response: {"success":false,"error":"Sorry, free SMS are disabled for this country due to abuse."}
+2026-11-30 11:56:21 | TO: 639639852917 | Textbelt Response: {"success":false,"error":"Sorry, free SMS are disabled for this country due to abuse."}
+2026-12-03 11:17:00 | TO: ********1234 | SKIPPED: no Semaphore API key in includes/config.php
+2026-12-03 18:17:26 | TO: ********1234 | SKIPPED: no Semaphore API key in includes/config.php
+2026-12-03 18:42:47 | TO: ********4513 | SKIPPED: no Semaphore API key in includes/config.php
+2026-12-03 12:30:36 | TO: ********1234 | SKIPPED: no textbee API key in includes/config.php
+2026-12-03 12:30:38 | TO: ********1234 | FAILED: HTTP 401 | {"error":"Unauthorized","code":"AUTH_INVALID"} | 1230ms
+2026-12-03 12:30:38 | TO: *2345 | SKIPPED: not a valid PH mobile number
