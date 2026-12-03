@@ -103,38 +103,38 @@ $page_css = "
     .cat-panel { background: var(--th-surface); border: 1px solid var(--th-border); border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
     .cat-panel-head { padding: 16px 20px; border-bottom: 1px solid var(--th-border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .cat-panel-head h5 { margin: 0; font-size: 16px; font-weight: 700; }
-    .cat-panel-head h5 i { color: #7ab929; margin-right: 8px; }
+    .cat-panel-head h5 i { color: #0f766e; margin-right: 8px; }
     .cat-panel-body { padding: 20px; }
     .add-panel { position: sticky; top: 20px; }
     .cat-panel .form-label { font-size: 13px; font-weight: 600; color: var(--th-text-2); }
-    .cat-panel .form-control:focus { border-color: #7ab929; box-shadow: 0 0 0 0.2rem rgba(122,185,41,0.15); }
+    .cat-panel .form-control:focus { border-color: #0f766e; box-shadow: 0 0 0 0.2rem rgba(15, 118, 110,0.15); }
     .char-hint { font-size: 11.5px; color: var(--th-muted); }
 
     .cat-stats { display: flex; gap: 10px; flex-wrap: wrap; }
     .cat-stat { font-size: 12.5px; color: var(--th-text-2); background: var(--th-surface-2); border: 1px solid var(--th-border); border-radius: 4px; padding: 4px 10px; }
-    .cat-stat b { color: #7ab929; }
+    .cat-stat b { color: #0f766e; }
 
     .cat-search { position: relative; max-width: 260px; width: 100%; }
     .cat-search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--th-muted); font-size: 13px; }
     .cat-search input { padding-left: 34px; font-size: 14px; }
 
     .cat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .cat-card { border: 1px solid var(--th-border); border-left: 4px solid #7ab929; border-radius: 6px; padding: 16px; background: var(--th-surface); display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+    .cat-card { border: 1px solid var(--th-border); border-left: 4px solid #0f766e; border-radius: 6px; padding: 16px; background: var(--th-surface); display: flex; flex-direction: column; gap: 10px; transition: box-shadow 0.2s ease, transform 0.2s ease; }
     .cat-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.08); transform: translateY(-2px); }
     .cat-card .top { display: flex; align-items: center; gap: 12px; }
-    .cat-icon { width: 40px; height: 40px; border-radius: 50%; background: rgba(122,185,41,0.14); color: #5a9216; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
-    html[data-bs-theme='dark'] .cat-icon { color: #9ccc3c; }
+    .cat-icon { width: 40px; height: 40px; border-radius: 50%; background: rgba(15, 118, 110,0.14); color: #115e59; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    html[data-bs-theme='dark'] .cat-icon { color: #2dd4bf; }
     .cat-card h6 { margin: 0; font-weight: 700; font-size: 15.5px; color: var(--th-text); word-break: break-word; }
     .cat-card .desc { font-size: 13px; color: var(--th-text-2); margin: 0; min-height: 20px; word-break: break-word; }
     .cat-card .desc.empty { color: var(--th-muted); font-style: italic; }
     .cat-card .counts { display: flex; gap: 8px; flex-wrap: wrap; }
     .cat-card .counts span { font-size: 12px; background: var(--th-surface-2); border-radius: 4px; padding: 3px 8px; color: var(--th-text-2); }
-    .cat-card .counts i { color: #7ab929; margin-right: 4px; }
+    .cat-card .counts i { color: #0f766e; margin-right: 4px; }
     .cat-card .actions { display: flex; gap: 8px; margin-top: auto; }
     .cat-card .actions .btn { flex: 1; }
     .cat-empty { text-align: center; padding: 40px 20px; color: var(--th-muted); }
-    .cat-empty i { font-size: 34px; color: #7ab929; margin-bottom: 10px; display: block; }
-    .move-note { font-size: 13px; background: rgba(247,181,0,0.12); border: 1px solid rgba(247,181,0,0.4); border-radius: 6px; padding: 10px 12px; color: var(--th-text); }
+    .cat-empty i { font-size: 34px; color: #0f766e; margin-bottom: 10px; display: block; }
+    .move-note { font-size: 13px; background: rgba(201, 164, 106,0.12); border: 1px solid rgba(201, 164, 106,0.4); border-radius: 6px; padding: 10px 12px; color: var(--th-text); }
 ";
 
 // One icon per known trade; anything else gets a tag

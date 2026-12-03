@@ -98,27 +98,28 @@ if (!empty($redirect)) {
 }
 
 // ==============================================
-// 2FA (Supabase email code) – password was correct, now ask for the code
+// 2FA (SMS code via textbee) – password was correct, now ask for the code.
+// Accounts without a valid PH mobile number can't receive SMS, so they skip this step.
 // ==============================================
-if (twoFactorEnabled()) {
-    if (!supabaseSendEmailOtp($user['email'])) {
-        echo json_encode(['success' => false, 'message' => 'Could not send the verification code. Please try again in a minute.']);
-        exit;
-    }
-
+if (smsTwoFactorEnabled() && isPhMobile($user['phone'] ?? '')) {
     $_SESSION['pending_2fa'] = [
         'user_id'  => $user['id'],
-        'email'    => $user['email'],
+        'phone'    => $user['phone'],
         'redirect' => $finalRedirect,
-        'expires'  => time() + 600,   // 10 minutes
+        'expires'  => time() + 600,   // whole login attempt: 10 minutes
         'attempts' => 0,
-        'sent_at'  => time(),
     ];
+    if (!sendLoginCode($user['phone'])) {
+        unset($_SESSION['pending_2fa']);
+        echo json_encode(['success' => false, 'message' => 'Could not send the verification code by SMS. Please try again in a minute.']);
+        exit;
+    }
 
     echo json_encode([
         'success'      => true,
         'requires_2fa' => true,
-        'message'      => 'We sent a verification code to ' . maskEmail($user['email']) . '.',
+        'message'      => 'We texted a 6-digit code to ' . maskPhone($user['phone']) . '.',
+        'demo_code'    => $_SESSION['pending_2fa']['demo_code'] ?? null,
     ]);
     exit;
 }

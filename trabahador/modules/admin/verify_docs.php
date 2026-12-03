@@ -71,8 +71,8 @@ include 'header.php';
     .vd-stat .lbl { font-size: 13px; color: var(--th-muted); margin-top: 4px; font-weight: 600; }
     .vd-stat.pending::before { background: #f6c23e; }
     .vd-stat.pending .ico { background: rgba(246,194,62,0.18); color: #d69e00; }
-    .vd-stat.verified::before { background: #9ccc3c; }
-    .vd-stat.verified .ico { background: rgba(156,204,60,0.15); color: #4f7f14; }
+    .vd-stat.verified::before { background: #2dd4bf; }
+    .vd-stat.verified .ico { background: rgba(45, 212, 191,0.15); color: #0d5a54; }
     .vd-stat.nodoc::before { background: #858796; }
     .vd-stat.nodoc .ico { background: var(--th-surface-3); color: var(--th-muted); }
     .vd-stat.pending.has-items { box-shadow: 0 6px 20px rgba(246,194,62,0.22); border-color: rgba(246,194,62,0.5); }
@@ -83,7 +83,7 @@ include 'header.php';
         position: relative; overflow: hidden;
         display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
         padding: 20px 22px; color: #fff;
-        background: linear-gradient(135deg, #5a9216 0%, #7ab929 60%, #9ccc3c 100%);
+        background: linear-gradient(135deg, #115e59 0%, #0f766e 60%, #2dd4bf 100%);
     }
     .vd-head::after {
         content: "\f2c2"; font-family: "Font Awesome 6 Free"; font-weight: 900;
@@ -115,18 +115,18 @@ include 'header.php';
         transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
         animation: vdIn 0.3s ease both;
     }
-    .vd-row:hover { border-color: rgba(122,185,41,0.45); box-shadow: 0 6px 16px rgba(122,185,41,0.10); transform: translateY(-1px); }
+    .vd-row:hover { border-color: rgba(15, 118, 110,0.45); box-shadow: 0 6px 16px rgba(15, 118, 110,0.10); transform: translateY(-1px); }
     @media (max-width: 900px) { .vd-row { grid-template-columns: 1fr; } }
 
     .vd-user { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .vd-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-    .vd-initial { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; background: rgba(122,185,41,0.14); color: #7ab929; }
+    .vd-initial { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; background: rgba(15, 118, 110,0.14); color: #0f766e; }
     .vd-name { font-weight: 700; color: var(--th-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .vd-email { font-size: 12.5px; color: var(--th-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .badge-role { padding: 4px 11px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; justify-self: start; }
-    .badge-role.worker { background: rgba(156,204,60,0.15); color: #4f7f14; }
-    .badge-role.client { background: rgba(122,185,41,0.14); color: #7ab929; }
+    .badge-role.worker { background: rgba(45, 212, 191,0.15); color: #0d5a54; }
+    .badge-role.client { background: rgba(15, 118, 110,0.14); color: #0f766e; }
     html[data-bs-theme="dark"] .badge-role.worker { color: #5fe0b0; }
     html[data-bs-theme="dark"] .badge-role.client { color: #8faaf5; }
 
@@ -137,13 +137,13 @@ include 'header.php';
 
     .vd-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
     .vd-actions .btn { border-radius: 6px; font-size: 13px; font-weight: 600; padding: 6px 14px; }
-    .btn-view { background: #7ab929; border-color: #7ab929; color: #fff; }
-    .btn-view:hover { background: #5a9216; border-color: #5a9216; color: #fff; }
+    .btn-view { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .btn-view:hover { background: #115e59; border-color: #115e59; color: #fff; }
     @media (max-width: 900px) { .vd-actions { justify-content: flex-start; } }
 
     /* ---------- Empty / no match ---------- */
     .vd-empty { text-align: center; padding: 50px 20px; }
-    .vd-empty .icon { width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; background: rgba(156,204,60,0.15); color: #9ccc3c; }
+    .vd-empty .icon { width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; background: rgba(45, 212, 191,0.15); color: #2dd4bf; }
     .vd-empty h5 { font-weight: 700; color: var(--th-text); }
     #vdNoMatch { display: none; }
 </style>

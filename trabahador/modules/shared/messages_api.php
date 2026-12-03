@@ -1,7 +1,7 @@
 <?php
 /**
  * JSON endpoint for in-app chat.
- *   POST action=send   receiver_id, message   → saves to MySQL, pings receiver via Supabase Realtime
+ *   POST action=send   receiver_id, message   → saves to MySQL and notifies the receiver
  *   GET  action=fetch  with, after            → messages with that user newer than message id "after"
  */
 session_start();
@@ -52,9 +52,6 @@ if ($action === 'send' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     notifyUser($pdo, $receiver, 'message', 'New Message', "You have a new message from " . $_SESSION['full_name'],
         'modules/shared/messaging.php?with=' . (int)$_SESSION['user_id']);
-
-    // Realtime ping – IDs only, the receiver fetches the text from this endpoint.
-    supabaseBroadcastToUser($receiver, 'new_message', ['from' => $user_id, 'id' => $id]);
 
     $stmt = $pdo->prepare("SELECT m.*, u.full_name FROM messages m JOIN users u ON u.id = m.sender_id WHERE m.id = ?");
     $stmt->execute([$id]);

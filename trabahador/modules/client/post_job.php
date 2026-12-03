@@ -12,6 +12,11 @@ $me = getUser($pdo, $_SESSION['user_id']);
 $client_verified = !empty($me['is_verified']);
 $has_pending_docs = !$client_verified && count(getVerificationDocs($me['verification_docs'] ?? '')) > 0;
 
+// Draft prepared by the TrabaHanap Assistant (includes/chatbot.php → cbDraftHandle)
+$draft = (isset($_GET['draft']) && !empty($_SESSION['cb_job_draft'])) ? $_SESSION['cb_job_draft'] : null;
+$dv = function ($key, $default = '') use ($draft) { return htmlspecialchars((string)($draft[$key] ?? $default)); };
+$draft_cat = $draft['category'][0] ?? null;
+
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$client_verified) {
     $_SESSION['error'] = "Your account must be verified before you can post a job.";
     header("Location: post_job.php");
@@ -62,6 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $matched_count++;
     }
 
+    unset($_SESSION['cb_job_draft']);   // the assistant's draft has been used
     $_SESSION['success'] = "Job posted! $matched_count worker(s) have been notified.";
     header("Location: my_jobs.php");
     exit;
@@ -76,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --brand: #7ab929; --brand-dark: #5a9216; }
+        :root { --brand: #0f766e; --brand-dark: #115e59; }
         body { background: var(--th-bg); }
 
         .page { width: min(900px, calc(100% - 32px)); margin: 18px auto 40px; }
@@ -97,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             overflow: hidden;
             padding: 24px 28px;
             color: #fff;
-            background: linear-gradient(135deg, #5a9216 0%, #7ab929 60%, #9ccc3c 100%);
+            background: linear-gradient(135deg, #115e59 0%, #0f766e 60%, #2dd4bf 100%);
         }
         .pj-hero::after {
             content: "\f0a1";
@@ -126,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             width: 26px; height: 26px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             font-size: 12px; font-weight: 800;
-            background: rgba(122, 185, 41, 0.14); color: var(--brand);
+            background: rgba(15, 118, 110, 0.14); color: var(--brand);
         }
 
         .field { margin-bottom: 14px; }
@@ -147,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             background: var(--th-surface);
             transition: border-color 0.15s, box-shadow 0.15s;
         }
-        .form-control:focus { border-color: var(--brand); box-shadow: 0 0 0 0.2rem rgba(122, 185, 41, 0.15); }
+        .form-control:focus { border-color: var(--brand); box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.15); }
         textarea.form-control { min-height: 90px; resize: vertical; }
         .counter { font-size: 11.5px; color: var(--th-muted); text-align: right; margin-top: 4px; }
 
@@ -198,15 +204,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             transition: background 0.15s, color 0.15s;
         }
         .category-tile label span { font-size: 12.5px; font-weight: 600; color: var(--th-text-2); }
-        .category-tile label:hover { border-color: rgba(122, 185, 41, 0.5); transform: translateY(-2px); }
+        .category-tile label:hover { border-color: rgba(15, 118, 110, 0.5); transform: translateY(-2px); }
         .category-tile input:checked + label {
             border-color: var(--brand);
             background: var(--th-brand-soft);
-            box-shadow: 0 4px 12px rgba(122, 185, 41, 0.18);
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.18);
         }
         .category-tile input:checked + label i { background: var(--brand); color: #fff; }
         .category-tile input:checked + label span { color: var(--brand-dark); }
-        html[data-bs-theme="dark"] .category-tile input:checked + label span { color: #b5e06a; }
+        html[data-bs-theme="dark"] .category-tile input:checked + label span { color: #5eead4; }
         .category-tile input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 2px; }
 
         /* ---------- Live summary ---------- */
@@ -215,7 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             margin-top: 4px; padding: 14px;
             border-radius: 6px;
             background: var(--th-brand-soft);
-            border: 1px solid rgba(122, 185, 41, 0.25);
+            border: 1px solid rgba(15, 118, 110, 0.25);
         }
         .summary .s-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--th-muted); }
         .summary .s-val { font-size: 18px; font-weight: 800; color: var(--th-text); }
@@ -229,14 +235,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             border-top: 1px solid var(--th-border);
         }
         .btn-publish {
-            background: linear-gradient(135deg, #7ab929, #9ccc3c);
+            background: linear-gradient(135deg, #0f766e, #2dd4bf);
             color: #fff; border: none;
             padding: 11px 28px; border-radius: 6px;
             font-weight: 700; font-size: 14.5px;
-            box-shadow: 0 4px 12px rgba(122, 185, 41, 0.28);
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
             transition: transform 0.2s, box-shadow 0.2s;
         }
-        .btn-publish:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(122, 185, 41, 0.35); color: #fff; }
+        .btn-publish:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 118, 110, 0.35); color: #fff; }
         .btn-cancel {
             padding: 10px 22px; border-radius: 6px;
             font-weight: 600; font-size: 13.5px;
@@ -255,8 +261,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             .category-tile label:hover { transform: none; }
         }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
 <?php
@@ -311,6 +317,12 @@ function categoryIcon($name) {
         </div>
 
         <form method="POST" id="postJobForm" class="pj-body">
+            <?php if ($draft): ?>
+            <div class="alert alert-info d-flex align-items-start gap-2 mb-4" role="status">
+                <i class="fas fa-robot mt-1"></i>
+                <div><strong>Filled in by the TrabaHanap Assistant.</strong> Review and edit the details, add your address and budget, then publish.</div>
+            </div>
+            <?php endif; ?>
 
             <!-- 1. What -->
             <div class="pj-section">
@@ -321,7 +333,7 @@ function categoryIcon($name) {
                     <div class="category-grid" role="radiogroup" aria-label="Category">
                         <?php foreach ($categories as $idx => $c): ?>
                             <div class="category-tile">
-                                <input type="radio" name="category_id" id="cat_<?= (int)$c['id'] ?>" value="<?= (int)$c['id'] ?>" <?= $idx === 0 ? 'checked' : '' ?> required>
+                                <input type="radio" name="category_id" id="cat_<?= (int)$c['id'] ?>" value="<?= (int)$c['id'] ?>" <?= ($draft_cat ? (int)$c['id'] === (int)$draft_cat : $idx === 0) ? 'checked' : '' ?> required>
                                 <label for="cat_<?= (int)$c['id'] ?>">
                                     <i class="fas <?= categoryIcon($c['name']) ?>"></i>
                                     <span><?= htmlspecialchars($c['name']) ?></span>
@@ -335,13 +347,13 @@ function categoryIcon($name) {
                     <label for="title">Job Title <span class="req">*</span></label>
                     <div class="ico">
                         <i class="fas fa-heading"></i>
-                        <input type="text" name="title" id="title" class="form-control" placeholder="e.g. Fix leaking kitchen sink" required maxlength="100">
+                        <input type="text" name="title" id="title" class="form-control" placeholder="e.g. Fix leaking kitchen sink" required maxlength="100" value="<?= $dv('title') ?>">
                     </div>
                 </div>
 
                 <div class="field mb-0">
                     <label for="description">Description <span class="req">*</span></label>
-                    <textarea name="description" id="description" class="form-control" maxlength="2000" placeholder="Describe the work, materials, and any special requirements..." required></textarea>
+                    <textarea name="description" id="description" class="form-control" maxlength="2000" placeholder="Describe the work, materials, and any special requirements..." required><?= $dv('description') ?></textarea>
                     <div class="counter" id="descCounter">0 / 2000</div>
                 </div>
             </div>
@@ -354,21 +366,21 @@ function categoryIcon($name) {
                         <label for="preferred_date">Preferred Date <span class="req">*</span></label>
                         <div class="ico">
                             <i class="far fa-calendar-alt"></i>
-                            <input type="date" name="preferred_date" id="preferred_date" class="form-control" min="<?= date('Y-m-d') ?>" required>
+                            <input type="date" name="preferred_date" id="preferred_date" class="form-control" min="<?= date('Y-m-d') ?>" required value="<?= $dv('date') ?>">
                         </div>
                     </div>
                     <div class="field">
                         <label for="preferred_time">Preferred Time <span class="req">*</span></label>
                         <div class="ico">
                             <i class="far fa-clock"></i>
-                            <input type="time" name="preferred_time" id="preferred_time" class="form-control" required>
+                            <input type="time" name="preferred_time" id="preferred_time" class="form-control" required value="<?= $dv('time') ?>">
                         </div>
                     </div>
                     <div class="field">
                         <label for="estimated_days">Est. Days <span class="req">*</span></label>
                         <div class="ico">
                             <i class="fas fa-calendar-day"></i>
-                            <input type="number" step="1" min="1" max="365" name="estimated_days" id="estimated_days" class="form-control" placeholder="e.g. 2" required>
+                            <input type="number" step="1" min="1" max="365" name="estimated_days" id="estimated_days" class="form-control" placeholder="e.g. 2" required value="<?= $dv('days') ?>">
                         </div>
                     </div>
                 </div>
@@ -376,7 +388,7 @@ function categoryIcon($name) {
                     <label for="address">Service Address <span class="req">*</span></label>
                     <div class="ico">
                         <i class="fas fa-map-marker-alt"></i>
-                        <input type="text" name="address" id="address" class="form-control" placeholder="House no., street, barangay, city" required>
+                        <input type="text" name="address" id="address" class="form-control" placeholder="House no., street, barangay, city" required value="<?= $draft ? htmlspecialchars((string)($me['address'] ?? '')) : '' ?>">
                     </div>
                 </div>
             </div>
@@ -389,7 +401,7 @@ function categoryIcon($name) {
                         <label for="workersInput">Workers Needed <span class="req">*</span></label>
                         <div class="stepper">
                             <button type="button" data-step="-1" aria-label="Fewer workers">−</button>
-                            <input type="number" name="required_workers" id="workersInput" class="form-control" min="1" max="50" value="1" required>
+                            <input type="number" name="required_workers" id="workersInput" class="form-control" min="1" max="50" value="<?= $dv('workers', 1) ?>" required>
                             <button type="button" data-step="1" aria-label="More workers">+</button>
                         </div>
                     </div>
@@ -447,6 +459,7 @@ function categoryIcon($name) {
     const desc = document.getElementById('description');
     const descCounter = document.getElementById('descCounter');
     desc.addEventListener('input', () => { descCounter.textContent = desc.value.length + ' / 2000'; });
+    descCounter.textContent = desc.value.length + ' / 2000';
 
     document.getElementById('postJobForm').addEventListener('submit', function (e) {
         if (!confirm('Publish this job? Verified workers will be notified instantly.')) {

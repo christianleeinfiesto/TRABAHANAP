@@ -37,7 +37,7 @@ $not_verified = $pdo->query("SELECT COUNT(*) FROM users WHERE role='worker' AND 
 $page_title = 'Dashboard';
 $breadcrumb = 'Home / Dashboard';
 $page_css = '
-    .stat-card .number { color: #7ab929; }
+    .stat-card .number { color: #0f766e; }
     a.stat-card {
         text-decoration: none;
         color: inherit;
@@ -47,7 +47,7 @@ $page_css = '
     }
     a.stat-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 6px 16px rgba(122,185,41,0.18);
+        box-shadow: 0 6px 16px rgba(15, 118, 110,0.18);
     }
 ';
 $page_js = "
@@ -60,8 +60,8 @@ $page_js = "
             datasets: [{
                 label: 'New Users',
                 data: " . json_encode($registrations['data']) . ",
-                borderColor: '#7ab929',
-                backgroundColor: 'rgba(122,185,41,0.1)',
+                borderColor: '#0f766e',
+                backgroundColor: 'rgba(15, 118, 110,0.1)',
                 tension: 0.3,
                 fill: true,
                 pointRadius: 4
@@ -73,7 +73,7 @@ $page_js = "
         type: 'doughnut',
         data: {
             labels: ['Open','In Progress','Completed','Cancelled'],
-            datasets: [{ data: " . json_encode($job_status_counts) . ", backgroundColor: ['#9ccc3c','#f6c23e','#7ab929','#e74a3b'] }]
+            datasets: [{ data: " . json_encode($job_status_counts) . ", backgroundColor: ['#2dd4bf','#f6c23e','#0f766e','#e74a3b'] }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
     });
@@ -81,7 +81,7 @@ $page_js = "
         type: 'bar',
         data: {
             labels: " . json_encode($category_labels) . ",
-            datasets: [{ label: 'Jobs', data: " . json_encode($category_data) . ", backgroundColor: ['#7ab929','#9ccc3c','#36b9cc','#f6c23e','#e74a3b'], borderRadius: 6 }]
+            datasets: [{ label: 'Jobs', data: " . json_encode($category_data) . ", backgroundColor: ['#0f766e','#2dd4bf','#36b9cc','#f6c23e','#e74a3b'], borderRadius: 6 }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
     });
@@ -89,7 +89,7 @@ $page_js = "
         type: 'pie',
         data: {
             labels: ['Verified','Not Verified'],
-            datasets: [{ data: [$verified, $not_verified], backgroundColor: ['#9ccc3c','#f6c23e'] }]
+            datasets: [{ data: [$verified, $not_verified], backgroundColor: ['#2dd4bf','#f6c23e'] }]
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
     });

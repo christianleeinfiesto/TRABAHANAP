@@ -52,16 +52,6 @@ function completeLogin($user) {
 }
 
 /**
- * j***n@gmail.com style masking for showing where a code was sent.
- */
-function maskEmail($email) {
-    [$name, $domain] = array_pad(explode('@', $email, 2), 2, '');
-    $len = strlen($name);
-    $masked = $len <= 2 ? str_repeat('*', $len) : $name[0] . str_repeat('*', $len - 2) . $name[$len - 1];
-    return $masked . '@' . $domain;
-}
-
-/**
  * Clickable profile chip (photo + name + role) shown at the upper left of the navbar.
  * $href is the link to the user's profile page, relative to the current page.
  */

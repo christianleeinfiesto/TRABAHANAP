@@ -16,7 +16,7 @@ function chatbotWidget(array $user, $inlineSelector = null) {
     $first = explode(' ', trim($user['full_name']))[0] ?: 'there';
     $sets = [
         'admin'  => ['Admin Assistant',  ['System overview', 'How many workers?', 'Open complaints', 'Pending verifications', 'Top workers by trust score', 'Help']],
-        'client' => ['Client Assistant', ['My open jobs', 'My applicants', 'Workers to rate', 'How do I post a job?', 'Help']],
+        'client' => ['Client Assistant', ['Create a job request', 'My open jobs', 'My applicants', 'Workers to rate', 'How does matching work?', 'Help']],
         'worker' => ['Worker Assistant', ['Available jobs', 'Jobs for me', 'My applications', 'Clients to rate', 'Help']],
     ];
     [$title, $suggestions] = $sets[$user['role']] ?? $sets['client'];
@@ -32,8 +32,8 @@ function chatbotWidget(array $user, $inlineSelector = null) {
     ];
     if ($inlineSelector) $cfg['inline'] = $inlineSelector;
     $json = json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
-    echo '<link rel="stylesheet" href="' . $base . 'assets/css/chatbot.css?v=1">' . "\n"
-       . '<script src="' . $base . 'assets/js/chatbot.js?v=1"></script>' . "\n"
+    echo '<link rel="stylesheet" href="' . $base . 'assets/css/chatbot.css?v=2">' . "\n"
+       . '<script src="' . $base . 'assets/js/chatbot.js?v=2"></script>' . "\n"
        . '<script>TrabaChat.mount(' . $json . ');</script>' . "\n";
 }
 
@@ -108,12 +108,19 @@ function cbPlural($n, $word) { return $n == 1 ? $word : $word . 's'; }
  * $user is the users row of the person asking.
  */
 function chatbotReply($pdo, array $user, $message) {
-    $msg = strtolower(trim(preg_replace('/\s+/', ' ', (string)$message)));
+    $raw = trim(preg_replace('/\s+/', ' ', (string)$message));
+    $msg = strtolower($raw);
     $msg = trim(preg_replace('/[?!.,]+/', ' ', $msg));
     $role = $user['role'];
     $first = cbClean(explode(' ', trim($user['full_name']))[0] ?: 'there');
 
     if ($msg === '') return chatbotHelp($role);
+
+    // Clients: conversational job-request assistant (Objective 6a)
+    if ($role === 'client') {
+        $draftReply = cbDraftHandle($pdo, $user, $msg, $raw);
+        if ($draftReply !== null) return $draftReply;
+    }
 
     // Greetings and small talk (whole words only, so "this" or "which" don't count as "hi")
     if (str_word_count($msg) <= 4 && cbWord($msg, 'hi', 'hello', 'hey', 'kumusta', 'kamusta', 'musta', 'yo', 'good morning', 'good afternoon', 'good evening')) {
@@ -170,10 +177,343 @@ function chatbotReply($pdo, array $user, $message) {
         }
     }
 
-    if ($role === 'admin')  return chatbotAdmin($pdo, $msg);
-    if ($role === 'client') return chatbotClient($pdo, $user, $msg);
-    if ($role === 'worker') return chatbotWorker($pdo, $user, $msg);
-    return chatbotHelp($role);
+    // Knowledge base (Objective 6b): a strong match wins over the built-in data answers
+    $kb = cbKnowledge($pdo, $role, $msg, 2);
+    if ($kb !== null) return $kb;
+
+    cbTrack('intent', 'data');
+    if ($role === 'admin')       $reply = chatbotAdmin($pdo, $msg);
+    elseif ($role === 'client')  $reply = chatbotClient($pdo, $user, $msg);
+    elseif ($role === 'worker')  $reply = chatbotWorker($pdo, $user, $msg);
+    else                         $reply = chatbotHelp($role);
+
+    // Nothing built-in understood it: try a weaker knowledge-base match before giving up
+    if (str_starts_with($reply, '🤔 Sorry')) {
+        $kb = cbKnowledge($pdo, $role, $msg, 1);
+        if ($kb !== null) return $kb;
+        cbTrack('intent', 'fallback');
+    }
+    return $reply;
+}
+
+// ---------- Tracking (read by chatbot_api.php for the performance log) ----------
+
+/** Remember something about the current reply (intent, kb_id, meta). With no value, returns all of it. */
+function cbTrack($key = null, $value = null) {
+    static $data = ['intent' => 'smalltalk', 'kb_id' => null, 'meta' => null];
+    if ($key === null) return $data;
+    $data[$key] = $value;
+    return $data;
+}
+
+// ---------- Knowledge base (admin-managed answers) ----------
+
+/**
+ * Best knowledge-base answer for this message, or null.
+ * Each keyword phrase scores 1 per word when ALL its words are in the message; the best total wins
+ * when it reaches $minScore. Entries are limited to the asker's role (or "all").
+ */
+function cbKnowledge($pdo, $role, $msg, $minScore = 1) {
+    static $rows = null;
+    if ($rows === null) {
+        try {
+            $rows = $pdo->query("SELECT id, question, keywords, answer, audience FROM chatbot_kb WHERE is_active = 1")->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            $rows = [];   // table not created yet
+        }
+    }
+    $best = null; $bestScore = 0;
+    foreach ($rows as $r) {
+        if ($r['audience'] !== 'all' && $r['audience'] !== $role) continue;
+        $score = 0;
+        foreach (explode(',', strtolower($r['keywords'])) as $phrase) {
+            $words = preg_split('/\s+/', trim(preg_replace('/[?!.,]+/', ' ', $phrase)), -1, PREG_SPLIT_NO_EMPTY);
+            if (!$words) continue;
+            $all = true;
+            foreach ($words as $w) {
+                if (!preg_match('/\b' . preg_quote($w, '/') . '/u', $msg)) { $all = false; break; }
+            }
+            if ($all) $score = max($score, count($words));
+        }
+        // The question text itself counts as a phrase too
+        $q = strtolower(trim(preg_replace('/[?!.,]+/', ' ', $r['question'])));
+        if ($q !== '' && str_contains($msg, $q)) $score = max($score, 5);
+        if ($score > $bestScore) { $bestScore = $score; $best = $r; }
+    }
+    if (!$best || $bestScore < $minScore) return null;
+
+    try { $pdo->prepare("UPDATE chatbot_kb SET times_used = times_used + 1 WHERE id = ?")->execute([$best['id']]); } catch (Throwable $e) {}
+    cbTrack('intent', 'kb');
+    cbTrack('kb_id', (int)$best['id']);
+    return "💡 **" . cbClean($best['question']) . "**\n" . $best['answer'];
+}
+
+// ---------- Conversational job-request draft (clients) ----------
+
+const CB_DRAFT_FIELDS = ['category', 'workers', 'date', 'time', 'days', 'description'];
+
+/** Small number words, English and Filipino. */
+function cbNum($w) {
+    static $map = ['a' => 1, 'an' => 1, 'one' => 1, 'isa' => 1, 'isang' => 1, 'two' => 2, 'dalawa' => 2, 'dalawang' => 2,
+        'three' => 3, 'tatlo' => 3, 'tatlong' => 3, 'four' => 4, 'apat' => 4, 'na apat' => 4, 'five' => 5, 'lima' => 5, 'limang' => 5,
+        'six' => 6, 'anim' => 6, 'seven' => 7, 'pito' => 7, 'eight' => 8, 'walo' => 8, 'nine' => 9, 'siyam' => 9, 'ten' => 10, 'sampu' => 10];
+    if (is_numeric($w)) return (int)$w;
+    return $map[$w] ?? null;
+}
+function cbNumRe() {
+    return '(\d{1,2}|a|an|one|isa|isang|two|dalawa|dalawang|three|tatlo|tatlong|four|apat|five|lima|limang|six|anim|seven|pito|eight|walo|nine|siyam|ten|sampu)';
+}
+
+/** Service category from a job description (names, trades and common problems), as [id, name], or null. */
+function cbClassifyCategory($pdo, $msg) {
+    static $cats = null;
+    if ($cats === null) $cats = $pdo->query("SELECT id, name FROM service_categories")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $hints = [
+        'plumbing'     => ['plumb', 'pipe', 'faucet', 'leak', 'drain', 'toilet', 'sink', 'gripo', 'tubo', 'water heater', 'clog', 'inidoro'],
+        'electrical'   => ['electric', 'wiring', 'rewir', 'outlet', 'breaker', 'socket', 'switch', 'kuryente', 'short circuit', 'lighting', 'light fixture'],
+        'carpentry'    => ['carpent', 'karpintero', 'wood', 'cabinet', 'furniture', 'door', 'shelf', 'shelves', 'table', 'cabinet'],
+        'painting'     => ['paint', 'pintura', 'pintor', 'repaint'],
+        'cleaning'     => ['clean', 'housekeep', 'linis', 'maid', 'janitor', 'tidy', 'disinfect', 'general cleaning'],
+        'construction' => ['construct', 'builder', 'mason', 'cement', 'concrete', 'renovat', 'tile', 'tiles', 'roof', 'hollow block', 'extension', 'fence', 'laborer'],
+    ];
+    // 1) category name itself, 2) trade/problem words
+    foreach ($cats as $id => $name) {
+        if (cbHas($msg, strtolower($name))) return [(int)$id, $name];
+    }
+    foreach ($cats as $id => $name) {
+        $key = strtolower($name);
+        if (isset($hints[$key]) && cbHas($msg, ...$hints[$key])) return [(int)$id, $name];
+    }
+    return null;
+}
+
+/** Pull job details out of one message. $awaiting = the field the bot just asked for (lets bare answers like "2" count). */
+function cbDraftExtract($pdo, $msg, $raw, $awaiting = null) {
+    $out = [];
+    $num = cbNumRe();
+    $today = new DateTime('today');
+
+    // Category
+    if ($c = cbClassifyCategory($pdo, $msg)) $out['category'] = $c;
+
+    // Date ("in 3 days" is a date, so read it before the duration)
+    $date = null;
+    if (preg_match('/\bin\s+' . $num . '\s+(days?|araw)\b/u', $msg, $m) && cbNum($m[1])) {
+        $date = (clone $today)->modify('+' . cbNum($m[1]) . ' days');
+        $msg = str_replace($m[0], ' ', $msg);
+    } elseif (cbHas($msg, 'day after tomorrow', 'sa makalawa', 'makalawa')) {
+        $date = (clone $today)->modify('+2 days');
+    } elseif (cbWord($msg, 'tomorrow', 'tom', 'bukas', 'tmrw')) {
+        $date = (clone $today)->modify('+1 day');
+    } elseif (cbWord($msg, 'today', 'ngayon', 'ngayong araw')) {
+        $date = clone $today;
+    } elseif (cbHas($msg, 'next week', 'susunod na linggo')) {
+        $date = (clone $today)->modify('+7 days');
+    } elseif (preg_match('/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/', $msg, $m) && checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+        $date = new DateTime(sprintf('%04d-%02d-%02d', $m[1], $m[2], $m[3]));
+    } elseif (preg_match('/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?\b/', $msg, $m)
+           || preg_match('/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?(?:,?\s*(\d{4}))?\b/', $msg, $m2)) {
+        if (!empty($m2)) $m = [$m2[0], $m2[2], $m2[1], $m2[3] ?? ''];
+        $mon = date_parse($m[1] . ' 1 2000')['month'];
+        $year = !empty($m[3]) ? (int)$m[3] : (int)$today->format('Y');
+        if ($mon && checkdate($mon, (int)$m[2], $year)) {
+            $date = new DateTime(sprintf('%04d-%02d-%02d', $year, $mon, $m[2]));
+            if (empty($m[3]) && $date < $today) $date->modify('+1 year');
+        }
+    } elseif (preg_match('/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/', $msg, $m)) {
+        $year = !empty($m[3]) ? (int)(strlen($m[3]) === 2 ? '20' . $m[3] : $m[3]) : (int)$today->format('Y');
+        if (checkdate((int)$m[1], (int)$m[2], $year)) {
+            $date = new DateTime(sprintf('%04d-%02d-%02d', $year, $m[1], $m[2]));
+            if (empty($m[3]) && $date < $today) $date->modify('+1 year');
+        }
+    } elseif (preg_match('/\b(?:(this|next|on|sa)\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miyerkules|huwebes|biyernes|sabado|linggo)\b/', $msg, $m)) {
+        $fil = ['lunes' => 'monday', 'martes' => 'tuesday', 'miyerkules' => 'wednesday', 'huwebes' => 'thursday', 'biyernes' => 'friday', 'sabado' => 'saturday', 'linggo' => 'sunday'];
+        $day = $fil[$m[2]] ?? $m[2];
+        if (!($m[2] === 'linggo' && cbHas($msg, 'susunod na linggo'))) {
+            $date = (clone $today)->modify('next ' . $day);   // the coming <day>
+        }
+    }
+    if ($date && $date >= $today) $out['date'] = $date->format('Y-m-d');
+
+    // Time
+    if (preg_match('/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m|p\.m|nn)\b/', $msg, $m)) {
+        $h = (int)$m[1]; $min = isset($m[2]) && $m[2] !== '' ? (int)$m[2] : 0;
+        $pm = str_starts_with($m[3], 'p'); if ($m[3] === 'nn') $h = 12;
+        if ($h >= 1 && $h <= 12 && $min < 60) { if ($pm && $h < 12) $h += 12; if (!$pm && $h === 12 && $m[3] !== 'nn') $h = 0; $out['time'] = sprintf('%02d:%02d', $h, $min); }
+    } elseif (preg_match('/\b(\d{1,2}):(\d{2})\b/', $msg, $m) && (int)$m[1] < 24 && (int)$m[2] < 60) {
+        $out['time'] = sprintf('%02d:%02d', $m[1], $m[2]);
+    } elseif (preg_match('/\b(?:at|by|around|mga|alas)\s+(\d{1,2})\b(?!\s*(?:days?|araw|workers?|people|tao))/', $msg, $m) && (int)$m[1] >= 1 && (int)$m[1] <= 12) {
+        $h = (int)$m[1]; $out['time'] = sprintf('%02d:00', $h <= 5 ? $h + 12 : $h);
+    } elseif (cbHas($msg, 'noon', 'tanghali')) {
+        $out['time'] = '12:00';
+    } elseif (cbHas($msg, 'morning', 'umaga')) {
+        $out['time'] = '08:00';
+    } elseif (cbHas($msg, 'afternoon', 'hapon')) {
+        $out['time'] = '13:00';
+    } elseif (cbHas($msg, 'evening', 'gabi')) {
+        $out['time'] = '18:00';
+    } elseif ($awaiting === 'time' && preg_match('/^(\d{1,2})$/', $msg, $m) && (int)$m[1] >= 1 && (int)$m[1] <= 12) {
+        $h = (int)$m[1]; $out['time'] = sprintf('%02d:00', $h <= 5 ? $h + 12 : $h);
+    }
+
+    // Estimated days
+    if (preg_match('/\b(?:days?|duration|araw)\s+(?:to|into|=|sa)\s+' . $num . '\b/u', $msg, $m) && cbNum($m[1])) {
+        $out['days'] = max(1, min(365, cbNum($m[1])));             // "change days to 2"
+    } elseif (preg_match('/\b' . $num . '\s+(weeks?|linggo)\b/u', $msg, $m) && cbNum($m[1])) {
+        $out['days'] = min(365, cbNum($m[1]) * 7);
+    } elseif (preg_match('/\b(\d{1,3}|' . trim($num, '()') . ')\s*(?:-|to)?\s*(?:\d{1,3}\s*)?(days?|araw)\b/u', $msg, $m) && cbNum($m[1])) {
+        $out['days'] = max(1, min(365, cbNum($m[1])));
+    } elseif (cbHas($msg, 'half day', 'half a day', 'kalahating araw', 'one day', 'whole day', 'isang araw')) {
+        $out['days'] = 1;
+    } elseif ($awaiting === 'days' && preg_match('/^' . $num . '$/', $msg, $m) && cbNum($m[1])) {
+        $out['days'] = max(1, min(365, cbNum($m[1])));
+    }
+
+    // Number of workers
+    $nouns = '(workers?|people|persons?|helpers?|plumbers?|electricians?|carpenters?|painters?|cleaners?|housekeepers?|masons?|builders?|laborers?|labourers?|tao|trabahador)';
+    if (preg_match('/\b' . $nouns . '\s+(?:to|into|=|sa)\s+' . $num . '\b/u', $msg, $m) && cbNum($m[2])) {
+        $out['workers'] = max(1, min(50, cbNum($m[2])));          // "change workers to 3"
+    } elseif (preg_match('/\b' . $num . '\s+(?:[a-z]+\s+)?' . $nouns . '\b/u', $msg, $m) && cbNum($m[1])) {
+        $out['workers'] = max(1, min(50, cbNum($m[1])));
+    } elseif ($awaiting === 'workers' && preg_match('/^' . $num . '$/', $msg, $m) && cbNum($m[1])) {
+        $out['workers'] = max(1, min(50, cbNum($m[1])));
+    } elseif (isset($out['category']) && preg_match('/\b(a|an|isang)\s+(plumber|electrician|carpenter|painter|cleaner|housekeeper|mason|worker|helper)\b/', $msg)) {
+        $out['workers'] = 1;
+    }
+
+    // Work description: what is left after removing request words and the details above
+    $rest = ' ' . $msg . ' ';
+    $strip = [
+        '/\b(i|we|im|i\'m|my|our|please|pls|po|need|needs|needed|want|wanna|looking for|look for|hire|hiring|book|kailangan|ko|ng|namin|ako|kami|pagawa|ipagawa|magpagawa|paayos|ipaayos|can you|could you|help me|create|make|draft|post|a job|job request|job|request|for|at|on|by|in|around|the|a|an|and|to|of|is|are|be|will|would|like|na|sa|mga|alas|change|edit|update|it|instead)\b/u',
+        '/\b(today|tomorrow|tom|tmrw|bukas|ngayon|next week|day after tomorrow|makalawa|this|next|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunes|martes|miyerkules|huwebes|biyernes|sabado|linggo)\b/u',
+        '/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/u',
+        '/\b\d+([:\/-]\d+)*\s*(am|pm|nn|days?|araw|weeks?|st|nd|rd|th)?\b/u',
+        '/\b(morning|afternoon|evening|noon|umaga|hapon|gabi|tanghali|days?|araw|weeks?)\b/u',
+        '/\b' . $num . '\b/u',
+        '/\b' . $nouns . '\b/u',
+    ];
+    foreach ($strip as $re) $rest = preg_replace($re, ' ', $rest);
+    $rest = trim(preg_replace('/\s+/', ' ', $rest));
+    if ($awaiting === 'description' && mb_strlen($msg) >= 3) {
+        $out['description'] = $raw;
+    } elseif (str_word_count($rest) >= 2) {
+        $out['description'] = $raw;
+        $out['title_hint'] = $rest;
+    }
+    return $out;
+}
+
+/** The question the bot asks for a missing field. */
+function cbDraftAsk($field, array $d) {
+    $cat = $d['category'][1] ?? 'worker';
+    switch ($field) {
+        case 'category':    return "🛠️ What kind of service do you need? (Plumbing, Electrical, Carpentry, Painting, Cleaning or Construction)";
+        case 'workers':     return "👷 How many **" . strtolower($cat) . "** workers do you need?";
+        case 'date':        return "📅 What date should the work start? (e.g. **tomorrow**, **Saturday**, **Dec 10**)";
+        case 'time':        return "⏰ What time should they arrive? (e.g. **8am**, **1:30 pm**, **morning**)";
+        case 'days':        return "🗓️ About how many days will the work take? (e.g. **1 day**, **3 days**)";
+        case 'description': return "📝 Please describe the work in a sentence (e.g. **fix a leaking pipe under the kitchen sink**).";
+    }
+    return '';
+}
+
+/** Draft in readable form. */
+function cbDraftSummary(array $d) {
+    $date = !empty($d['date']) ? date('D, M j, Y', strtotime($d['date'])) : '—';
+    $time = !empty($d['time']) ? date('g:i A', strtotime($d['time'])) : '—';
+    $days = !empty($d['days']) ? $d['days'] . ' ' . cbPlural($d['days'], 'day') : '—';
+    return "• **Service:** " . cbClean($d['category'][1] ?? '—') . "\n"
+         . "• **Workers:** " . ($d['workers'] ?? '—') . "\n"
+         . "• **Date & time:** $date, $time\n"
+         . "• **Estimated:** $days\n"
+         . "• **Title:** " . cbClean($d['title'] ?? '—') . "\n"
+         . "• **Work:** " . cbClean(mb_strimwidth($d['description'] ?? '—', 0, 160, '…'));
+}
+
+/** Is this message asking to create a job (not asking HOW to)? */
+function cbDraftWanted($pdo, $msg) {
+    if (cbHas($msg, 'how', 'paano', 'where', 'saan')) return false;
+    if (cbHas($msg, 'create a job', 'create job', 'draft a job', 'draft job', 'make a job', 'new job request', 'post a job for me', 'job request', 'help me post', 'gawa ng job')) return true;
+    $asks = cbHas($msg, 'need', 'hire', 'looking for', 'kailangan', 'want someone', 'want a', 'book a', 'request a', 'magpagawa', 'ipagawa', 'pagawa');
+    return $asks && (cbClassifyCategory($pdo, $msg) !== null || cbHas($msg, 'worker', 'helper', 'someone', 'tao', 'trabahador'));
+}
+
+/**
+ * Handle the job-draft conversation. Returns a reply, or null when the message isn't about a draft.
+ * The draft lives in $_SESSION['cb_draft']; when complete it moves to $_SESSION['cb_job_draft'] for post_job.php.
+ */
+function cbDraftHandle($pdo, array $user, $msg, $raw) {
+    $active = $_SESSION['cb_draft'] ?? null;
+
+    if ($active && cbHas($msg, 'cancel', 'stop', 'never mind', 'nevermind', 'huwag na', 'wag na', 'forget it')) {
+        unset($_SESSION['cb_draft']);
+        cbTrack('intent', 'draft');
+        cbTrack('meta', json_encode(['event' => 'cancelled']));
+        return "👌 Okay, I cancelled the job draft. Type something like **I need 2 plumbers tomorrow at 9am** whenever you want to start again.";
+    }
+
+    // Editing a finished draft: "change workers to 3", "make it Saturday"
+    $ready = $_SESSION['cb_job_draft'] ?? null;
+    if (!$active && $ready && cbHas($msg, 'change', 'edit', 'update', 'make it', 'palitan', 'instead')) {
+        $active = $ready + ['awaiting' => null];
+    }
+
+    if (!$active) {
+        if (!cbDraftWanted($pdo, $msg)) return null;
+        $active = ['awaiting' => null];
+    }
+
+    $found = cbDraftExtract($pdo, $msg, $raw, $active['awaiting'] ?? null);
+    foreach ($found as $k => $v) {
+        if ($k === 'description' && !empty($active['description']) && ($active['awaiting'] ?? null) !== 'description') {
+            continue;   // keep the first description unless we asked for it again
+        }
+        $active[$k] = $v;
+    }
+
+    // Title: from the work words, else "<Category> service needed"
+    if (empty($active['title']) || isset($found['title_hint']) || isset($found['description'])) {
+        $hint = $active['title_hint'] ?? (isset($active['description']) ? $active['description'] : '');
+        $hint = trim(preg_replace('/\s+/', ' ', $hint));
+        $active['title'] = $hint !== '' && str_word_count($hint) <= 8
+            ? ucfirst(mb_substr($hint, 0, 90))
+            : (isset($active['category']) ? $active['category'][1] . ' service needed' : 'Home service needed');
+    }
+
+    $missing = array_values(array_filter(CB_DRAFT_FIELDS, fn($f) => empty($active[$f])));
+    cbTrack('intent', 'draft');
+    cbTrack('meta', json_encode([
+        'extracted' => array_diff_key($found, ['title_hint' => 1]),
+        'missing'   => $missing,
+        'awaiting'  => $active['awaiting'] ?? null,
+    ], JSON_UNESCAPED_UNICODE));
+
+    if ($missing) {
+        $got = array_intersect(array_keys($found), CB_DRAFT_FIELDS);
+        if (empty($active['started'])) {
+            $intro = "📝 Sure, let's make a job request together!"
+                   . ($got ? " Here's what I got so far:\n" . cbDraftSummary($active) . "\n\n" : "\n");
+        } else {
+            $intro = $got ? "👍 Got it.\n" : "🙂 Sorry, I didn't catch that.\n";
+        }
+        $active['awaiting'] = $missing[0];
+        $active['started'] = true;
+        $_SESSION['cb_draft'] = $active;
+        return $intro . cbDraftAsk($missing[0], $active) . "\n(Type **cancel** to stop.)";
+    }
+
+    // Complete: hand it to the Post Job page
+    unset($active['awaiting'], $active['started'], $active['title_hint']);
+    unset($_SESSION['cb_draft']);
+    $_SESSION['cb_job_draft'] = $active;
+    cbTrack('intent', 'draft_ready');
+
+    $verifiedNote = empty($user['is_verified'])
+        ? "\n\n⚠️ Your account isn't verified yet, so you can't publish until an admin approves your ID."
+        : '';
+    return "✅ Your job request draft is ready:\n" . cbDraftSummary($active)
+        . "\n\nAdd your **address** and **budget**, check everything, then publish:\n[Review & submit draft](modules/client/post_job.php?draft=1)"
+        . "\n\nWant to change something? Say e.g. **change workers to 3** or **make it Saturday**." . $verifiedNote;
 }
 
 function chatbotHelp($role) {
@@ -191,6 +531,7 @@ function chatbotHelp($role) {
     }
     if ($role === 'client') {
         return "🤖 Here's what you can ask me:\n"
+            . "• **I need 2 plumbers tomorrow at 9am for 3 days** (I'll draft the job for you)\n"
             . "• **My open jobs** / **My completed jobs**\n"
             . "• **My applicants**\n"
             . "• **Workers to rate**\n"

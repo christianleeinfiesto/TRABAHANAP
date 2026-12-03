@@ -51,8 +51,8 @@ $page_css = "
         background: var(--th-surface-2);
     }
     .search-box input:focus {
-        border-color: #7ab929;
-        box-shadow: 0 0 0 0.2rem rgba(122,185,41,0.15);
+        border-color: #0f766e;
+        box-shadow: 0 0 0 0.2rem rgba(15, 118, 110,0.15);
         background: var(--th-surface);
     }
     .search-box .search-icon {
@@ -79,16 +79,16 @@ $page_css = "
     }
     .filter-btn i { margin-right: 6px; }
     .filter-btn:hover {
-        border-color: #7ab929;
-        color: #7ab929;
+        border-color: #0f766e;
+        color: #0f766e;
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(122,185,41,0.15);
+        box-shadow: 0 4px 12px rgba(15, 118, 110,0.15);
     }
     .filter-btn.active {
-        background: #7ab929;
+        background: #0f766e;
         color: #fff;
-        border-color: #7ab929;
-        box-shadow: 0 4px 12px rgba(122,185,41,0.3);
+        border-color: #0f766e;
+        box-shadow: 0 4px 12px rgba(15, 118, 110,0.3);
     }
 
     /* ---- Table Avatars ---- */
@@ -134,15 +134,15 @@ $page_css = "
     .table tbody tr { background: var(--th-surface); transition: background 0.15s; border-left: 3px solid transparent; }
     .table tbody tr:nth-child(even) { background: var(--th-surface-2); }
     .table tbody tr:hover,
-    .table tbody tr:nth-child(even):hover { background: var(--th-brand-soft); border-left-color: #7ab929; }
+    .table tbody tr:nth-child(even):hover { background: var(--th-brand-soft); border-left-color: #0f766e; }
     .table tbody td { color: var(--th-text); }
     .table td { padding: 14px 8px; vertical-align: middle; border-bottom: 1px solid var(--th-border); }
 
     .action-btn { padding: 4px 12px; font-size: 14px; border-radius: 6px; transition: 0.2s; }
     .action-btn:hover { transform: scale(1.05); }
 
-    .trust-score { font-weight: 700; color: #7ab929; }
-    .trust-score.high { color: #9ccc3c; }
+    .trust-score { font-weight: 700; color: #0f766e; }
+    .trust-score.high { color: #2dd4bf; }
     .trust-score.medium { color: #f6c23e; }
     .trust-score.low { color: #e74a3b; }
 
@@ -158,7 +158,7 @@ $page_css = "
         overflow: hidden;
     }
     .card-header-custom {
-        background: linear-gradient(135deg, #7ab929, #5a9216);
+        background: linear-gradient(135deg, #0f766e, #115e59);
         padding: 16px 20px;
         color: #fff;
     }

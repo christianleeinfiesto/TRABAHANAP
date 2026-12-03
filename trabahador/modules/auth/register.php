@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $message = "Your TrabaHanap registration code is: $otp. Valid for 5 minutes. Do not share this code.";
             $sent = sendSMS($phone, $message);
 
-            if (!$sent && smsConfigured()) {
+            if (!$sent && smsConfigured() && !smsDemoShowCode()) {
                 $error = "We couldn't send the code to that number. Please check it and try again.";
             } else {
                 // Store in session and move to step 2
@@ -51,8 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <title>Register – Step 1</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body class="bg-light">
     <div class="container mt-5" style="max-width: 400px;">

@@ -95,7 +95,7 @@ $app_status_meta = [
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --brand: #7ab929; --brand-dark: #5a9216; --brand-soft: #f1f8e6;
+            --brand: #0f766e; --brand-dark: #115e59; --brand-soft: #e6f4f1;
             --ink: #1a1a2e; --muted: #6c757d; --line: #e9ecef;
         }
         body { background: var(--th-bg); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: var(--ink); }
@@ -105,7 +105,7 @@ $app_status_meta = [
         .panel-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 14px; }
 
         /* Hero */
-        .hero { background: linear-gradient(135deg, #7ab929, #9ccc3c); color: white; border-radius: 6px; padding: 30px; position: relative; overflow: hidden; }
+        .hero { background: linear-gradient(135deg, #0f766e, #2dd4bf); color: white; border-radius: 6px; padding: 30px; position: relative; overflow: hidden; }
         .hero::after { content: ''; position: absolute; right: -50px; bottom: -70px; width: 240px; height: 240px; border-radius: 50%; background: rgba(255,255,255,0.08); }
         .hero .chip { background: rgba(255,255,255,0.2); padding: 4px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
         .hero h2 { font-weight: 700; margin: 14px 0 6px; }
@@ -171,8 +171,8 @@ $app_status_meta = [
             .sticky-side { position: static; }
         }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
     <div class="container page mt-3">

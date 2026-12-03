@@ -152,7 +152,7 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
     <style>
-        :root { --brand: #7ab929; --brand-dark: #5a9216; }
+        :root { --brand: #0f766e; --brand-dark: #115e59; }
         body { background: var(--th-bg); }
         .page { max-width: 1000px; }
 
@@ -163,8 +163,8 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
             border-radius: 6px;
             padding: 26px 28px;
             color: #fff;
-            background: linear-gradient(135deg, #5a9216 0%, #7ab929 60%, #9ccc3c 100%);
-            box-shadow: 0 10px 28px rgba(122, 185, 41, 0.22);
+            background: linear-gradient(135deg, #115e59 0%, #0f766e 60%, #2dd4bf 100%);
+            box-shadow: 0 10px 28px rgba(15, 118, 110, 0.22);
         }
         .jd-hero::after {
             content: "\f0b1";
@@ -193,14 +193,14 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
             background: #fff;
         }
         .jd-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-        .jd-status.open        { color: #5a9216; }
+        .jd-status.open        { color: #115e59; }
         .jd-status.in_progress { color: #b38600; }
         .jd-status.completed   { color: #4e73df; }
         .jd-status.cancelled   { color: #e74a3b; }
         .jd-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
         .jd-actions .btn { border-radius: 6px; font-weight: 700; padding: 8px 18px; }
         .btn-hero-light { background: #fff; color: var(--brand-dark); border: 0; }
-        .btn-hero-light:hover { background: #f1fff5; color: var(--brand-dark); transform: translateY(-1px); }
+        .btn-hero-light:hover { background: #ecfdf7; color: var(--brand-dark); transform: translateY(-1px); }
         .btn-hero-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
         .btn-hero-ghost:hover { background: rgba(255,255,255,0.25); color: #fff; }
 
@@ -217,7 +217,7 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
             width: 40px; height: 40px; border-radius: 6px; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center; font-size: 16px;
         }
-        .fi-green { background: rgba(122,185,41,0.14); color: var(--brand); }
+        .fi-green { background: rgba(15, 118, 110,0.14); color: var(--brand); }
         .fi-blue  { background: rgba(78,115,223,0.14); color: #4e73df; }
         .fi-gold  { background: rgba(246,194,62,0.18); color: #d69e00; }
         .fi-teal  { background: rgba(54,185,204,0.15); color: #2a9fb0; }
@@ -239,7 +239,7 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
         .addr-row i { color: #e74a3b; }
 
         .fill-bar { height: 8px; border-radius: 8px; background: var(--th-surface-3); overflow: hidden; margin-top: 6px; }
-        .fill-bar > span { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #7ab929, #9ccc3c); transition: width 0.4s ease; }
+        .fill-bar > span { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #0f766e, #2dd4bf); transition: width 0.4s ease; }
 
         /* ---------- Applicants ---------- */
         .app-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
@@ -267,17 +267,17 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
             animation: jdIn 0.3s ease both;
         }
         .applicant:hover { box-shadow: 0 6px 18px rgba(0,0,0,0.06); transform: translateY(-1px); }
-        .applicant.s-booked   { border-left: 4px solid #9ccc3c; }
+        .applicant.s-booked   { border-left: 4px solid #2dd4bf; }
         .applicant.s-accepted { border-left: 4px solid #4e73df; }
         .applicant.s-pending  { border-left: 4px solid #f6c23e; }
         .applicant.s-declined { border-left: 4px solid var(--th-border); opacity: 0.7; }
-        .applicant.selected { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(122,185,41,0.15); }
+        .applicant.selected { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 118, 110,0.15); }
         @keyframes jdIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { .applicant { animation: none; transition: none; } .applicant:hover { transform: none; } }
 
         .pick { width: 22px; height: 22px; cursor: pointer; }
         .a-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-        .a-initial { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; background: rgba(122,185,41,0.14); color: var(--brand); }
+        .a-initial { display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; background: rgba(15, 118, 110,0.14); color: var(--brand); }
         .a-info { flex: 1; min-width: 180px; }
         .a-name { font-weight: 700; color: var(--th-text); }
         .a-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--th-muted); margin-top: 3px; }
@@ -285,7 +285,7 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
         .a-pill { padding: 3px 11px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
         .a-pill.pending  { background: rgba(246,194,62,0.18); color: #b38600; }
         .a-pill.accepted { background: rgba(78,115,223,0.14); color: #4e73df; }
-        .a-pill.booked   { background: rgba(156,204,60,0.16); color: #4f7f14; }
+        .a-pill.booked   { background: rgba(45, 212, 191,0.16); color: #0d5a54; }
         .a-pill.declined { background: var(--th-surface-3); color: var(--th-muted); }
         html[data-bs-theme="dark"] .a-pill.accepted { color: #8faaf5; }
         html[data-bs-theme="dark"] .a-pill.booked   { color: #5fe0b0; }
@@ -315,7 +315,7 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
         .rate-hint.set { color: #d69e00; }
 
         .empty-app { text-align: center; padding: 34px 16px; color: var(--th-muted); }
-        .empty-app .icon { width: 70px; height: 70px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; background: rgba(122,185,41,0.12); color: var(--brand); }
+        .empty-app .icon { width: 70px; height: 70px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; background: rgba(15, 118, 110,0.12); color: var(--brand); }
 
         /* Finalize bar */
         .finalize-bar {
@@ -338,8 +338,8 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
         .doc-preview-container iframe { width: 100%; height: 65vh; border: none; background: #fff; border-radius: 4px; }
         .docx-content { background: #fff; color: #222; width: 100%; padding: 40px; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
     <div class="container page mt-3 mb-5">

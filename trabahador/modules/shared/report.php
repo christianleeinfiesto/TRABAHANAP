@@ -152,7 +152,7 @@ function cleanReportText($text) {
         .rp-hero {
             position: relative; overflow: hidden; color: #fff;
             padding: 26px 28px; border-radius: 6px 6px 0 0;
-            background: linear-gradient(120deg, #5a9216, #7ab929 60%, #9ccc3c);
+            background: linear-gradient(120deg, #115e59, #0f766e 60%, #2dd4bf);
         }
         .rp-hero::after {
             content: "\f024"; font-family: "Font Awesome 6 Free"; font-weight: 900;
@@ -217,8 +217,8 @@ function cleanReportText($text) {
         .flow .step strong { display: block; color: var(--th-text); font-size: 0.85rem; }
         .flow .n { width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 0.72rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
 <div class="page">

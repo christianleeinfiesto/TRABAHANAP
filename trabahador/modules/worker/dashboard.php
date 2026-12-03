@@ -60,7 +60,7 @@ $all_categories = $pdo->query("SELECT * FROM service_categories ORDER BY name")-
     <style>
         .job-card { background-color: var(--th-surface); border: 1px solid var(--th-border); transition: box-shadow 0.3s ease; }
         .job-card:hover { box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
-        .job-card.new-job { border: 2px solid #7ab929; }
+        .job-card.new-job { border: 2px solid #0f766e; }
         
         /* --- FIXED BUTTON BLINKING --- */
         .job-card .btn { 
@@ -69,25 +69,25 @@ $all_categories = $pdo->query("SELECT * FROM service_categories ORDER BY name")-
             transition: none !important; 
             box-shadow: none !important; 
         }
-        .job-card .btn-success { background-color: #7ab929 !important; border-color: #7ab929 !important; color: white !important; }
-        .job-card .btn-success:hover { background-color: #5a9216 !important; }
+        .job-card .btn-success { background-color: #0f766e !important; border-color: #0f766e !important; color: white !important; }
+        .job-card .btn-success:hover { background-color: #115e59 !important; }
         .job-card .btn-outline-primary { background-color: transparent !important; border-color: #0d6efd !important; color: #0d6efd !important; }
         .job-card .btn-outline-primary:hover { background-color: #0d6efd !important; color: white !important; }
 
         .toast-container { position:fixed; top:84px; right:20px; z-index:9999; }
-        .toast-notification { background:#7ab929; color:#fff; padding:15px 25px; border-radius: 8px; box-shadow:0 4px 12px rgba(0,0,0,0.2); animation:slideIn 0.5s ease; margin-bottom:10px; min-width:280px; }
+        .toast-notification { background:#0f766e; color:#fff; padding:15px 25px; border-radius: 8px; box-shadow:0 4px 12px rgba(0,0,0,0.2); animation:slideIn 0.5s ease; margin-bottom:10px; min-width:280px; }
         @keyframes slideIn { 0% { transform:translateX(100%); opacity:0; } 100% { transform:translateX(0); opacity:1; } }
         .toast-notification .close-btn { background:none; border:none; color:#fff; float:right; font-size:20px; cursor:pointer; margin-left:15px; }
         
-        .live-indicator { display:inline-block; width:10px; height:10px; background:#7ab929; border-radius: 50%; margin-right:8px; animation:blink 1s infinite; }
+        .live-indicator { display:inline-block; width:10px; height:10px; background:#0f766e; border-radius: 50%; margin-right:8px; animation:blink 1s infinite; }
         @keyframes blink { 0% { opacity:1; } 50% { opacity:0.3; } 100% { opacity:1; } }
         
         .job-count-badge { transition: all 0.3s ease; }
-        .job-count-badge.updated { color:#7ab929; transform:scale(1.1); }
+        .job-count-badge.updated { color:#0f766e; transform:scale(1.1); }
         
         .search-container { position:relative; max-width:300px; width:100%; }
         .search-container .form-control { padding-left:40px; border-radius: 6px; border:2px solid var(--th-border); font-size:14px; }
-        .search-container .form-control:focus { border-color:#7ab929; box-shadow:0 0 0 0.2rem rgba(122,185,41,0.25); }
+        .search-container .form-control:focus { border-color:#0f766e; box-shadow:0 0 0 0.2rem rgba(15, 118, 110,0.25); }
         .search-container .search-icon { position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--th-muted); z-index:10; }
         .search-container .clear-btn { position:absolute; right:15px; top:50%; transform:translateY(-50%); color:var(--th-muted); cursor:pointer; z-index:10; display:none; }
         .search-container .clear-btn.visible { display:block; }
@@ -95,20 +95,20 @@ $all_categories = $pdo->query("SELECT * FROM service_categories ORDER BY name")-
         
         .filter-section { background:var(--th-surface-2); border-radius: 6px; padding:15px; margin:10px 0; }
         .filter-section .form-control, .filter-section .form-select { border-radius: 8px; border:2px solid var(--th-border); padding:8px 12px; font-size:14px; }
-        .filter-section .form-control:focus, .filter-section .form-select:focus { border-color:#7ab929; box-shadow:0 0 0 0.2rem rgba(122,185,41,0.15); }
+        .filter-section .form-control:focus, .filter-section .form-select:focus { border-color:#0f766e; box-shadow:0 0 0 0.2rem rgba(15, 118, 110,0.15); }
         .filter-section .filter-label { font-size:11px; font-weight:700; color:var(--th-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
-        .filter-toggle-btn { background:transparent; border:1px solid #7ab929; color:#7ab929; border-radius: 6px; padding:8px 20px; font-size:14px; transition:all 0.3s ease; min-width:120px; text-align:center; white-space:nowrap; }
-        .filter-toggle-btn:hover { background:#7ab929; color:white; }
-        .filter-toggle-btn.active { background:#7ab929; color:white; }
+        .filter-toggle-btn { background:transparent; border:1px solid #0f766e; color:#0f766e; border-radius: 6px; padding:8px 20px; font-size:14px; transition:all 0.3s ease; min-width:120px; text-align:center; white-space:nowrap; }
+        .filter-toggle-btn:hover { background:#0f766e; color:white; }
+        .filter-toggle-btn.active { background:#0f766e; color:white; }
         
         .job-card-wrapper.hidden { display:none !important; }
         .no-results { display:none; text-align:center; padding:40px 20px; }
         .no-results.visible { display:block; }
         .search-stat { font-size:14px; color:var(--th-muted); }
-        .filter-badge { background:#7ab929; color:white; padding:2px 10px; border-radius: 6px; font-size:11px; margin-left:5px; }
+        .filter-badge { background:#0f766e; color:white; padding:2px 10px; border-radius: 6px; font-size:11px; margin-left:5px; }
             </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top shadow-sm">

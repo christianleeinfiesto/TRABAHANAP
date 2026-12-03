@@ -32,6 +32,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $error = "Invalid or expired OTP. Please try again.";
     }
 }
+
+// Demo backup (SMS_DEMO_SHOW_CODE): show the current code in case the SMS doesn't arrive
+$demo_code = null;
+if (smsDemoShowCode()) {
+    $d = $pdo->prepare("SELECT otp_code FROM phone_verifications WHERE phone = ? AND expires_at > NOW() AND is_verified = 0 ORDER BY id DESC LIMIT 1");
+    $d->execute([$phone]);
+    $demo_code = $d->fetchColumn() ?: null;
+}
 ?>
 <!DOCTYPE html>
 <html>
@@ -39,8 +47,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <title>Verify Phone – TrabaHanap</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body class="bg-light">
     <div class="container mt-5" style="max-width: 400px;">
@@ -51,6 +59,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             
             <?php if($error): ?>
                 <div class="alert alert-danger"><?= $error ?></div>
+            <?php endif; ?>
+            <?php if ($demo_code): ?>
+                <div class="alert alert-warning small py-2"><i class="fas fa-flask me-1"></i> Demo mode – SMS backup code: <strong><?= htmlspecialchars($demo_code) ?></strong></div>
             <?php endif; ?>
 
             <form method="POST">

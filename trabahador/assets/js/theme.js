@@ -1,17 +1,16 @@
 /*
  * TrabaHanap light / dark mode.
  * Load this in <head> (not deferred) so the right theme is applied before the page paints.
- * The choice is saved per browser; with no saved choice it follows the device setting.
+ * The choice is saved per browser; with no saved choice the site starts in light mode.
+ * (The key name was changed so older saved "dark" choices reset to light.)
  */
 (function () {
-    var KEY = 'trabahanap-theme';
+    var KEY = 'trabahanap-theme-v2';
+    var DEFAULT_THEME = 'light';
     var root = document.documentElement;
 
     function saved() {
         try { return localStorage.getItem(KEY); } catch (e) { return null; }
-    }
-    function systemTheme() {
-        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     function current() {
         return root.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
@@ -22,14 +21,8 @@
     }
 
     // 1. Apply immediately (before paint)
-    apply(saved() || systemTheme());
-
-    // 2. Follow device changes while the user hasn't picked one
-    if (window.matchMedia) {
-        var mq = window.matchMedia('(prefers-color-scheme: dark)');
-        var onChange = function () { if (!saved()) apply(systemTheme()); };
-        if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
-    }
+    // Light by default; dark only when the user picked it.
+    apply(saved() === 'dark' ? 'dark' : DEFAULT_THEME);
 
     var MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
     var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8L6 18M18 6l1.8-1.8"/></svg>';

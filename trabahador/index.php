@@ -56,7 +56,7 @@ function landingCategoryIcon($name) {
         .logo .tag { background: var(--accent); color: #fff; font-size: 0.6rem; padding: 2px 6px; border-radius: 2px; letter-spacing: 0.8px; }
         html[data-bs-theme="dark"] .logo { color: var(--brand-light); }
         .main-nav { display: flex; gap: 2px; flex-wrap: wrap; }
-        .main-nav a { font-family: var(--font-head); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #5b6455; text-decoration: none; padding: 8px 10px; border-bottom: 2px solid transparent; }
+        .main-nav a { font-family: var(--font-head); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #4f5b58; text-decoration: none; padding: 8px 10px; border-bottom: 2px solid transparent; }
         .main-nav a:hover { color: var(--brand-dark); border-bottom-color: var(--accent); }
         html[data-bs-theme="dark"] .main-nav a { color: var(--th-text-2); }
         .header-actions { display: flex; gap: 8px; }
@@ -67,7 +67,7 @@ function landingCategoryIcon($name) {
             position: relative; overflow: hidden; color: #fff; text-align: center;
             padding: 90px 0 80px;
             background:
-                linear-gradient(120deg, rgba(90,146,22,0.94), rgba(122,185,41,0.92) 55%, rgba(156,204,60,0.92)),
+                linear-gradient(120deg, rgba(17, 94, 89,0.94), rgba(15, 118, 110,0.92) 55%, rgba(45, 212, 191,0.92)),
                 repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 22px);
         }
         .hero::before, .hero::after { content: ""; position: absolute; border: 2px solid rgba(255,255,255,0.12); border-radius: 50%; }
@@ -77,10 +77,6 @@ function landingCategoryIcon($name) {
         .hero p { font-size: 1.05rem; max-width: 640px; margin: 14px auto 26px; opacity: 0.95; position: relative; }
         .hero .btns { position: relative; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
         .hero .btn-outline-light:hover { color: var(--brand-dark); }
-        .hero .dots { position: relative; margin-top: 30px; display: flex; gap: 6px; justify-content: center; }
-        .hero .dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.5); }
-        .hero .dots span:first-child { background: #fff; }
-
         /* ---------- Sections & titles ---------- */
         .sec { padding: 64px 0; }
         .sec.white { background: var(--th-surface); }
@@ -153,12 +149,12 @@ function landingCategoryIcon($name) {
         .search-stat { font-size: 14px; color: var(--th-muted); text-align: center; }
 
         /* CTA band */
-        .cta { background: linear-gradient(120deg, #5a9216, #7ab929); color: #fff; padding: 56px 0; text-align: center; }
+        .cta { background: linear-gradient(120deg, #115e59, #0f766e); color: #fff; padding: 56px 0; text-align: center; }
         .cta h2 { font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 8px; }
         .cta p { opacity: 0.92; margin-bottom: 22px; }
 
         /* Footer */
-        .site-footer { background: #33461c; color: rgba(255,255,255,0.78); padding: 46px 0 0; font-size: 0.88rem; }
+        .site-footer { background: #12302d; color: rgba(255,255,255,0.78); padding: 46px 0 0; font-size: 0.88rem; }
         .site-footer h6 { color: #fff; font-family: var(--font-head); font-weight: 700; text-transform: uppercase; font-size: 0.78rem; letter-spacing: 0.8px; margin-bottom: 14px; }
         .site-footer a { color: rgba(255,255,255,0.78); text-decoration: none; }
         .site-footer a:hover { color: var(--accent); }
@@ -184,8 +180,8 @@ function landingCategoryIcon($name) {
             .service:hover, .job-card:hover { transform: none; }
         }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
 
@@ -235,9 +231,7 @@ function landingCategoryIcon($name) {
             <?php else: ?>
                 <button class="btn btn-outline-light btn-lg px-4" data-bs-toggle="modal" data-bs-target="#loginModal">Login</button>
             <?php endif; ?>
-        </div>
-        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
-    </div>
+        </div>    </div>
 </section>
 
 <!-- ============ OUR ADVANTAGES ============ -->
@@ -533,9 +527,10 @@ function landingCategoryIcon($name) {
                 <form id="twoFactorForm" style="display:none;" class="text-center">
                     <i class="fas fa-shield-alt text-success mb-2" style="font-size: 40px;"></i>
                     <h6 class="fw-bold">Two-Factor Verification</h6>
-                    <p class="text-muted small" id="twoFactorInfo">Enter the code we sent to your email.</p>
+                    <p class="text-muted small" id="twoFactorInfo">Enter the 6-digit code we texted to your phone.</p>
+                    <div class="alert alert-warning small py-2" id="twoFactorDemo" style="display:none;"></div>
                     <input type="text" name="code" id="twoFactorCode" class="form-control form-control-lg text-center mb-3"
-                           placeholder="Enter code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"
+                           placeholder="••••••" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}"
                            style="letter-spacing: 6px; font-size: 22px;" required>
                     <button type="submit" class="btn btn-primary w-100" id="twoFactorBtn">Verify</button>
                     <div class="d-flex justify-content-between mt-3 small">
@@ -596,6 +591,7 @@ function landingCategoryIcon($name) {
         .then(data => {
             if (data.success && data.requires_2fa) {
                 showTwoFactorStep(data.message);
+                showDemoCode(data.demo_code);
                 return;
             }
             if (data.success) {
@@ -622,7 +618,7 @@ function landingCategoryIcon($name) {
     });
 
     // =============================================
-    // 2FA STEP (Supabase email code)
+    // 2FA STEP (SMS code via textbee)
     // =============================================
     const loginForm = document.getElementById('loginForm');
     const twoFactorForm = document.getElementById('twoFactorForm');
@@ -647,6 +643,15 @@ function landingCategoryIcon($name) {
         document.getElementById('twoFactorCode').value = '';
         document.getElementById('twoFactorBtn').disabled = false;
         document.getElementById('twoFactorCode').focus();
+    }
+
+    // Demo backup (SMS_DEMO_SHOW_CODE): show the code in case the SMS doesn't arrive
+    function showDemoCode(code) {
+        const box = document.getElementById('twoFactorDemo');
+        if (!code) { box.style.display = 'none'; return; }
+        box.innerHTML = '<i class="fas fa-flask me-1"></i> Demo mode – SMS backup code: <strong></strong>';
+        box.querySelector('strong').textContent = code;
+        box.style.display = 'block';
     }
 
     function showPasswordStep() {
@@ -687,6 +692,7 @@ function landingCategoryIcon($name) {
         fd.append('action', 'resend');
         postTwoFactor(fd).then(data => {
             showLoginMessage(data.success ? 'success' : 'error', data.message);
+            if (data.success) showDemoCode(data.demo_code);
             if (data.expired) showPasswordStep();
         }).catch(() => showLoginMessage('error', 'An error occurred. Please try again.'));
     });

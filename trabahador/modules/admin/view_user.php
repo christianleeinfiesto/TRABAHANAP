@@ -51,11 +51,11 @@ $page_title = 'User Profile';
 $breadcrumb = 'Home / Users / Profile';
 
 $page_css = "
-    .profile-header { background: linear-gradient(135deg, #7ab929 0%, #5a9216 100%); padding: 30px; border-radius: 6px 6px 0 0; color: #fff; }
+    .profile-header { background: linear-gradient(135deg, #0f766e 0%, #115e59 100%); padding: 30px; border-radius: 6px 6px 0 0; color: #fff; }
     .profile-avatar { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
     .avatar-placeholder { width: 130px; height: 130px; border-radius: 50%; border: 4px solid #fff; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 60px; color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
     .stat-card { background: var(--th-surface); border-radius: 6px; padding: 15px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); text-align: center; }
-    .stat-card .number { font-size: 26px; font-weight: 700; color: #7ab929; }
+    .stat-card .number { font-size: 26px; font-weight: 700; color: #0f766e; }
     .stat-card .label { font-size: 13px; color: var(--th-muted); }
     .info-section { background: var(--th-surface-2); border-radius: 6px; padding: 20px; margin-bottom: 20px; }
     .info-section h5 { font-weight: 600; color: var(--th-text); margin-bottom: 15px; border-bottom: 2px solid var(--th-border); padding-bottom: 8px; }
@@ -148,7 +148,7 @@ include 'header.php';
 
         <!-- Worker Details (if worker) -->
         <?php if($user['role'] === 'worker' && $profile): ?>
-        <div class="info-section" style="border-left: 4px solid #9ccc3c;">
+        <div class="info-section" style="border-left: 4px solid #2dd4bf;">
             <h5><i class="fas fa-hard-hat text-success me-2"></i> Worker Details</h5>
             <div class="info-row"><span class="info-label">Category:</span><span class="info-value"><?= $category_name ?: 'Not set' ?></span></div>
             <div class="info-row">

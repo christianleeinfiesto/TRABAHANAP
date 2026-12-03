@@ -60,14 +60,14 @@ $is_image_ext = fn($p) => in_array(strtolower(pathinfo($p, PATHINFO_EXTENSION)),
         .panel { background: var(--th-surface); border: 1px solid var(--th-border); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); padding: 24px; }
 
         .owner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-        .owner .avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; background: rgba(122,185,41,0.14); color: #7ab929; }
+        .owner .avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; background: rgba(15, 118, 110,0.14); color: #0f766e; }
         .owner h4 { margin: 0; font-weight: 700; }
         .role-badge { padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-        .role-badge.worker { background: rgba(156,204,60,0.15); color: #4f7f14; }
-        .role-badge.client { background: rgba(122,185,41,0.14); color: #7ab929; }
+        .role-badge.worker { background: rgba(45, 212, 191,0.15); color: #0d5a54; }
+        .role-badge.client { background: rgba(15, 118, 110,0.14); color: #0f766e; }
         .state { padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; }
         .state.pending { background: rgba(246,194,62,0.2); color: #9a7300; }
-        .state.verified { background: rgba(156,204,60,0.15); color: #4f7f14; }
+        .state.verified { background: rgba(45, 212, 191,0.15); color: #0d5a54; }
 
         /* Thumbnails of all documents */
         .thumbs { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 16px; }
@@ -76,8 +76,8 @@ $is_image_ext = fn($p) => in_array(strtolower(pathinfo($p, PATHINFO_EXTENSION)),
             border: 2px solid var(--th-border); border-radius: 6px; padding: 6px; text-align: center;
             background: var(--th-surface-2); transition: border-color 0.15s, transform 0.15s;
         }
-        .thumb:hover { border-color: #7ab929; transform: translateY(-2px); color: var(--th-text); }
-        .thumb.active { border-color: #7ab929; box-shadow: 0 0 0 3px rgba(122,185,41,0.18); }
+        .thumb:hover { border-color: #0f766e; transform: translateY(-2px); color: var(--th-text); }
+        .thumb.active { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110,0.18); }
         .thumb img, .thumb .ficon { width: 100%; height: 64px; object-fit: cover; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 26px; background: var(--th-surface-3); color: #e74a3b; }
         .thumb span { display: block; font-size: 11px; font-weight: 700; margin-top: 4px; }
 
@@ -102,8 +102,8 @@ $is_image_ext = fn($p) => in_array(strtolower(pathinfo($p, PATHINFO_EXTENSION)),
         .actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .actions .btn { border-radius: 6px; font-weight: 600; padding: 8px 20px; }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
 <div class="page">

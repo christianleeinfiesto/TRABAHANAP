@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --brand: #7ab929; --brand-dark: #5a9216; }
+        :root { --brand: #0f766e; --brand-dark: #115e59; }
         body { background: var(--th-bg); }
         .page { max-width: 1060px; }
 
@@ -107,8 +107,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             border-radius: 6px;
             padding: 22px 26px;
             color: #fff;
-            background: linear-gradient(135deg, #5a9216 0%, #7ab929 60%, #9ccc3c 100%);
-            box-shadow: 0 10px 28px rgba(122, 185, 41, 0.22);
+            background: linear-gradient(135deg, #115e59 0%, #0f766e 60%, #2dd4bf 100%);
+            box-shadow: 0 10px 28px rgba(15, 118, 110, 0.22);
             margin-bottom: 18px;
         }
         .ej-head::after {
@@ -140,13 +140,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             width: 26px; height: 26px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             font-size: 12px; font-weight: 800;
-            background: rgba(122,185,41,0.14); color: var(--brand);
+            background: rgba(15, 118, 110,0.14); color: var(--brand);
         }
         .form-label { font-size: 13px; font-weight: 600; color: var(--th-text-2); margin-bottom: 5px; }
         .form-label .req { color: #e74a3b; }
         .input-group-text { background: var(--th-surface-2); color: var(--brand); border-color: var(--th-border); min-width: 42px; justify-content: center; }
         .form-control, .form-select { border-color: var(--th-border); }
-        .form-control:focus, .form-select:focus { border-color: var(--brand); box-shadow: 0 0 0 0.2rem rgba(122,185,41,0.15); }
+        .form-control:focus, .form-select:focus { border-color: var(--brand); box-shadow: 0 0 0 0.2rem rgba(15, 118, 110,0.15); }
         .counter { font-size: 11.5px; color: var(--th-muted); text-align: right; margin-top: 4px; }
         .counter.warn { color: #e74a3b; }
 
@@ -165,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         .pv-card {
             background: var(--th-surface);
             border: 1px solid var(--th-border);
-            border-top: 3px solid #9ccc3c;
+            border-top: 3px solid #2dd4bf;
             border-radius: 6px;
             padding: 16px;
             box-shadow: 0 6px 18px rgba(0,0,0,0.06);
@@ -199,8 +199,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         .dirty-text { display: none; font-size: 12.5px; color: var(--th-muted); align-self: center; margin-right: auto; margin-left: -4px; }
         .actions.dirty .dirty-text { display: inline; }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
     <div class="container page mt-3 mb-5">

@@ -211,7 +211,7 @@ function reviewStars($rating, $size = 15) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../../assets/css/style.css">
     <style>
-        :root { --rv-gold: #f5b301; --rv-gold-soft: rgba(245, 179, 1, 0.12); --rv-green: #7ab929; }
+        :root { --rv-gold: #f5b301; --rv-gold-soft: rgba(245, 179, 1, 0.12); --rv-green: #0f766e; }
 
         body { background: var(--th-bg); }
 
@@ -222,8 +222,8 @@ function reviewStars($rating, $size = 15) {
             border-radius: 6px;
             padding: 28px 30px;
             color: #fff;
-            background: linear-gradient(135deg, #5a9216 0%, #7ab929 60%, #9ccc3c 100%);
-            box-shadow: 0 10px 30px rgba(122, 185, 41, 0.22);
+            background: linear-gradient(135deg, #115e59 0%, #0f766e 60%, #2dd4bf 100%);
+            box-shadow: 0 10px 30px rgba(15, 118, 110, 0.22);
         }
         .rv-hero::after {
             /* soft decorative star, low contrast */
@@ -280,7 +280,7 @@ function reviewStars($rating, $size = 15) {
             transition: background 0.15s ease, color 0.15s ease;
         }
         .rv-tabs .nav-link:hover { background: var(--th-surface-3); color: var(--th-text); }
-        .rv-tabs .nav-link.active { background: var(--rv-green); color: #fff; box-shadow: 0 3px 10px rgba(122, 185, 41, 0.3); }
+        .rv-tabs .nav-link.active { background: var(--rv-green); color: #fff; box-shadow: 0 3px 10px rgba(15, 118, 110, 0.3); }
         .rv-tabs .count {
             display: inline-block;
             min-width: 22px;
@@ -352,9 +352,9 @@ function reviewStars($rating, $size = 15) {
 
         .rv-status { padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
         .rv-status.accepted { background: rgba(13, 110, 253, 0.12); color: #0d6efd; }
-        .rv-status.booked { background: rgba(122, 185, 41, 0.14); color: #5a9216; }
+        .rv-status.booked { background: rgba(15, 118, 110, 0.14); color: #115e59; }
         html[data-bs-theme="dark"] .rv-status.accepted { color: #7fb2ff; }
-        html[data-bs-theme="dark"] .rv-status.booked { color: #b5e06a; }
+        html[data-bs-theme="dark"] .rv-status.booked { color: #5eead4; }
 
         .rv-stars i { color: var(--th-border); margin-right: 1px; }
         .rv-stars i.on { color: var(--rv-gold); }
@@ -437,8 +437,8 @@ function reviewStars($rating, $size = 15) {
 
         .rv-section-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--th-muted); margin: 26px 0 12px; }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
     <div class="container mt-3 mb-5">

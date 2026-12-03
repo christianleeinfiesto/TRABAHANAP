@@ -29,13 +29,14 @@ if ($action === 'resend') {
         echo json_encode(['success' => false, 'message' => "Please wait {$wait} seconds before requesting a new code."]);
         exit;
     }
-    if (!supabaseSendEmailOtp($pending['email'])) {
+    if (!sendLoginCode($pending['phone'])) {
         echo json_encode(['success' => false, 'message' => 'Could not send a new code. Please try again later.']);
         exit;
     }
-    $_SESSION['pending_2fa']['sent_at'] = time();
     $_SESSION['pending_2fa']['expires'] = time() + 600;
-    echo json_encode(['success' => true, 'message' => 'A new code was sent to ' . maskEmail($pending['email']) . '.']);
+    $_SESSION['pending_2fa']['attempts'] = 0;
+    echo json_encode(['success' => true, 'message' => 'A new code was texted to ' . maskPhone($pending['phone']) . '.',
+                      'demo_code' => $_SESSION['pending_2fa']['demo_code'] ?? null]);
     exit;
 }
 
@@ -44,8 +45,8 @@ if ($action === 'resend') {
 // ----------------------------------------------
 $code = preg_replace('/\D/', '', $_POST['code'] ?? '');
 
-if (strlen($code) < 6 || strlen($code) > 10) {
-    echo json_encode(['success' => false, 'message' => 'Please enter the code from your email.']);
+if (strlen($code) !== 6) {
+    echo json_encode(['success' => false, 'message' => 'Please enter the 6-digit code from your SMS.']);
     exit;
 }
 
@@ -57,7 +58,7 @@ if ($pending['attempts'] >= 5) {
 
 $_SESSION['pending_2fa']['attempts']++;
 
-if (!supabaseVerifyEmailOtp($pending['email'], $code)) {
+if (!checkLoginCode($code)) {
     $left = 5 - $_SESSION['pending_2fa']['attempts'];
     echo json_encode(['success' => false, 'message' => "Invalid or expired code. {$left} attempt(s) left."]);
     exit;

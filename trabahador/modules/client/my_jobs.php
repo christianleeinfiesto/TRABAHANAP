@@ -129,8 +129,8 @@ $my_ratings = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
             color: var(--th-muted);
         }
 
-        .section-open        .section-icon { background: linear-gradient(135deg, #7ab929, #9ccc3c); }
-        .section-open        .section-count { background: #f1f8e6; color: #9ccc3c; }
+        .section-open        .section-icon { background: linear-gradient(135deg, #0f766e, #2dd4bf); }
+        .section-open        .section-count { background: #e6f4f1; color: #2dd4bf; }
         .section-in_progress .section-icon { background: linear-gradient(135deg, #f6c23e, #e0a800); }
         .section-in_progress .section-count { background: #fff5d6; color: #b38600; }
         .section-completed   .section-icon { background: linear-gradient(135deg, #4e73df, #224abe); }
@@ -160,7 +160,7 @@ $my_ratings = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
             box-shadow: 0 8px 22px rgba(78,115,223,0.15);
         }
 
-        .postcard.status-open        { border-top-color: #9ccc3c; }
+        .postcard.status-open        { border-top-color: #2dd4bf; }
         .postcard.status-in_progress { border-top-color: #f6c23e; }
         .postcard.status-completed   { border-top-color: #4e73df; }
         .postcard.status-cancelled   { border-top-color: #e74a3b; }
@@ -176,7 +176,7 @@ $my_ratings = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
             text-transform: uppercase;
             letter-spacing: 0.4px;
         }
-        .status-open        .status-pill { background: #f1f8e6; color: #9ccc3c; }
+        .status-open        .status-pill { background: #e6f4f1; color: #2dd4bf; }
         .status-in_progress .status-pill { background: #fff5d6; color: #b38600; }
         .status-completed   .status-pill { background: #e7ecff; color: #4e73df; }
         .status-cancelled   .status-pill { background: #fde8e6; color: #e74a3b; }
@@ -289,8 +289,8 @@ $my_ratings = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
             .job-section-header .section-hint { display: none; }
         }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
 

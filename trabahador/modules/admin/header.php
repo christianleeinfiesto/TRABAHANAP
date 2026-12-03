@@ -37,7 +37,7 @@ $admin_initial = strtoupper(substr($admin_name, 0, 1));
             left: 0;
             width: 250px;
             height: 100vh;
-            background: #2e3a23;
+            background: #1d2b29;
             color: #fff;
             display: flex;
             flex-direction: column;
@@ -52,7 +52,7 @@ $admin_initial = strtoupper(substr($admin_name, 0, 1));
             border-bottom: 1px solid rgba(255,255,255,0.08);
             line-height: 1.3;
         }
-        .sidebar .logo i { color: #7ab929; margin-right: 8px; }
+        .sidebar .logo i { color: #0f766e; margin-right: 8px; }
         .sidebar nav {
             flex: 1;
             padding: 15px 0;
@@ -75,9 +75,9 @@ $admin_initial = strtoupper(substr($admin_name, 0, 1));
             color: #fff;
         }
         .sidebar nav a.active {
-            background: rgba(122,185,41,0.18);
+            background: rgba(15, 118, 110,0.18);
             color: #fff;
-            border-left-color: #7ab929;
+            border-left-color: #0f766e;
         }
         .sidebar nav a i { width: 20px; text-align: center; }
         .sidebar-footer {
@@ -125,7 +125,7 @@ $admin_initial = strtoupper(substr($admin_name, 0, 1));
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: #7ab929;
+            background: #0f766e;
             color: #fff;
             display: flex;
             align-items: center;
@@ -152,12 +152,12 @@ $admin_initial = strtoupper(substr($admin_name, 0, 1));
             padding: 22px;
             border-radius: 6px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            border-left: 4px solid #7ab929;
+            border-left: 4px solid #0f766e;
         }
         .stat-card .number {
             font-size: 28px;
             font-weight: 700;
-            color: #7ab929;
+            color: #0f766e;
             margin-bottom: 6px;
         }
         .stat-card .label {
@@ -205,8 +205,8 @@ $admin_initial = strtoupper(substr($admin_name, 0, 1));
     <?php if (isset($page_css)): ?>
         <style><?= $page_css ?></style>
     <?php endif; ?>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
     <!-- ===== SIDEBAR ===== -->
@@ -232,10 +232,13 @@ $admin_initial = strtoupper(substr($admin_name, 0, 1));
                 <i class="fas fa-exclamation-triangle"></i> Complaints
             </a>
             <a href="reports.php" class="<?= $current_page == 'reports.php' ? 'active' : '' ?>">
-                <i class="fas fa-chart-bar"></i> Summary
+                <i class="fas fa-chart-bar"></i> Reports
             </a>
             <a href="chatbot.php" class="<?= $current_page == 'chatbot.php' ? 'active' : '' ?>">
                 <i class="fas fa-robot"></i> Chatbot
+            </a>
+            <a href="knowledge_base.php" class="<?= $current_page == 'knowledge_base.php' ? 'active' : '' ?>">
+                <i class="fas fa-book"></i> Knowledge Base
             </a>
         </nav>
         <div class="sidebar-footer">

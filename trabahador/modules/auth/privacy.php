@@ -8,8 +8,8 @@ require_once '../../includes/config.php';
     <title>Privacy Notice – TrabaHanap</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/theme.css?v=7">
-    <script src="<?= BASE_URL ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/theme.css?v=8">
+    <script src="<?= BASE_URL ?>assets/js/theme.js?v=3"></script>
 </head>
 <body class="bg-light">
 <div class="container my-5" style="max-width: 760px;">
@@ -39,7 +39,7 @@ require_once '../../includes/config.php';
         <ul>
             <li><strong>Other users</strong> see only what is needed to hire or work: your name, profile details, ratings, and, for booked jobs, the job details and messages you exchange.</li>
             <li><strong>Administrators</strong> can see account details and your verification documents in order to review them.</li>
-            <li><strong>Service providers</strong> deliver messages for us: an SMS provider receives your mobile number and the text of SMS alerts and codes, and Supabase receives your email address to send login codes. They do not receive your ID documents.</li>
+            <li><strong>Service providers</strong> deliver messages for us: our SMS provider (textbee) receives your mobile number and the text of SMS alerts and verification codes. It does not receive your ID documents.</li>
         </ul>
 
         <h5>How long we keep it</h5>

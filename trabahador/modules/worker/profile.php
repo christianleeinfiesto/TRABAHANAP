@@ -229,14 +229,14 @@ $review_count = (int)$stmt->fetchColumn();
         body { background: var(--th-bg); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .profile-container { max-width: 1000px; margin: 30px auto; }
         .profile-card { background: var(--th-surface); border-radius: 6px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); overflow: hidden; }
-        .profile-header { background: linear-gradient(135deg, #7ab929, #9ccc3c); padding: 30px 30px 80px 30px; position: relative; }
+        .profile-header { background: linear-gradient(135deg, #0f766e, #2dd4bf); padding: 30px 30px 80px 30px; position: relative; }
         .profile-header h3 { color: white; font-weight: 600; margin: 0; }
         .profile-header .subtitle { color: rgba(255,255,255,0.85); font-size: 14px; }
         .profile-body { padding: 0 30px 30px 30px; margin-top: -50px; }
         .profile-avatar { width: 120px; height: 120px; border-radius: 50%; border: 4px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.15); object-fit: cover; background: var(--th-surface); }
         .profile-avatar-wrapper { position: relative; display: inline-block; }
-        .profile-avatar-wrapper .camera-btn { position: absolute; bottom: 8px; right: 8px; background: #7ab929; border: 2px solid white; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 10px rgba(122,185,41,0.3); }
-        .profile-avatar-wrapper .camera-btn:hover { background: #5a9216; transform: scale(1.05); }
+        .profile-avatar-wrapper .camera-btn { position: absolute; bottom: 8px; right: 8px; background: #0f766e; border: 2px solid white; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 10px rgba(15, 118, 110,0.3); }
+        .profile-avatar-wrapper .camera-btn:hover { background: #115e59; transform: scale(1.05); }
         .profile-name { font-size: 24px; font-weight: 700; color: var(--th-text); margin-top: 70px; }
         .profile-role { font-size: 14px; color: var(--th-muted); }
         .trust-badge {
@@ -256,42 +256,42 @@ $review_count = (int)$stmt->fetchColumn();
         .info-item .label { font-size: 11px; text-transform: uppercase; color: var(--th-muted); font-weight: 700; letter-spacing: 0.8px; }
         .info-item .value { font-size: 15px; color: var(--th-text); font-weight: 500; margin-top: 3px; word-break: break-word; }
         .info-item .value .skill-badge { background: var(--th-surface-3); color: var(--th-text-2); padding: 3px 12px; border-radius: 6px; font-size: 13px; display: inline-block; margin: 2px 3px; font-weight: 500; }
-        .edit-btn { background: #7ab929; border: none; padding: 10px 30px; border-radius: 6px;margin-top: 30px; font-weight: 600; transition: all 0.3s ease; color: white; }
-        .edit-btn:hover { background: #5a9216; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(122,185,41,0.3); color: white; }
+        .edit-btn { background: #0f766e; border: none; padding: 10px 30px; border-radius: 6px;margin-top: 30px; font-weight: 600; transition: all 0.3s ease; color: white; }
+        .edit-btn:hover { background: #115e59; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(15, 118, 110,0.3); color: white; }
         .cancel-btn { background: #6c757d; border: none; padding: 10px 30px; border-radius: 6px; font-weight: 600; transition: all 0.3s ease; color: white; }
         .cancel-btn:hover { background: #5a6268; color: white; }
         .edit-form { display: none; margin-top: 25px; padding-top: 25px; border-top: 2px dashed var(--th-border); }
         .edit-form.active { display: block; animation: fadeIn 0.4s ease; }
         @keyframes fadeIn { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: translateY(0); } }
         .edit-form .form-control, .edit-form .form-select { border-radius: 6px; border: 2px solid var(--th-border); padding: 12px 15px; }
-        .edit-form .form-control:focus, .edit-form .form-select:focus { border-color: #7ab929; box-shadow: 0 0 0 0.2rem rgba(122,185,41,0.15); }
+        .edit-form .form-control:focus, .edit-form .form-select:focus { border-color: #0f766e; box-shadow: 0 0 0 0.2rem rgba(15, 118, 110,0.15); }
         .edit-form .form-label { font-weight: 600; font-size: 13px; color: var(--th-text-2); }
         .modal-content { border-radius: 6px; border: none; }
         .upload-zone { border: 2px dashed var(--th-border); border-radius: 6px; padding: 40px 20px; text-align: center; cursor: pointer; transition: all 0.3s ease; background: var(--th-surface-2); }
-        .upload-zone:hover { border-color: #7ab929; background: #f1f8e6; }
-        .upload-zone i { font-size: 48px; color: #7ab929; margin-bottom: 10px; }
-        .upload-zone .btn-upload { background: #7ab929; color: white; border: none; padding: 8px 25px; border-radius: 6px; font-weight: 600; margin-top: 10px; }
-        .upload-zone .btn-upload:hover { background: #5a9216; }
-        .profile-picture-preview { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid #7ab929; margin: 10px auto; display: block; }
+        .upload-zone:hover { border-color: #0f766e; background: #e6f4f1; }
+        .upload-zone i { font-size: 48px; color: #0f766e; margin-bottom: 10px; }
+        .upload-zone .btn-upload { background: #0f766e; color: white; border: none; padding: 8px 25px; border-radius: 6px; font-weight: 600; margin-top: 10px; }
+        .upload-zone .btn-upload:hover { background: #115e59; }
+        .profile-picture-preview { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid #0f766e; margin: 10px auto; display: block; }
         
-        .verified-badge { background: #7ab929; color: white; padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+        .verified-badge { background: #0f766e; color: white; padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
         .not-verified-badge { background: #ffc107; color: #856404; padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
         .pending-badge { background: #17a2b8; color: white; padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
         .pending-badge i { font-size: 16px; }
         
-        .verification-section { background: var(--th-surface-2); border-radius: 6px; padding: 20px 25px; margin: 20px 0 10px 0; border-left: 4px solid #7ab929; transition: all 0.3s ease; }
+        .verification-section { background: var(--th-surface-2); border-radius: 6px; padding: 20px 25px; margin: 20px 0 10px 0; border-left: 4px solid #0f766e; transition: all 0.3s ease; }
         .verification-section.unverified { border-left-color: #ffc107; }
         .verification-section.pending { border-left-color: #17a2b8; }
         .verification-section .verify-icon { font-size: 28px; margin-right: 15px; }
         .verification-section .verify-title { font-weight: 700; font-size: 16px; }
         .verification-section .verify-desc { color: var(--th-muted); font-size: 14px; margin: 0; }
-        .verify-btn { background: #7ab929; color: white; border: none; padding: 8px 25px; border-radius: 6px; font-weight: 600; text-decoration: none; display: inline-block; transition: all 0.3s ease; }
-        .verify-btn:hover { background: #5a9216; color: white; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(122,185,41,0.3); }
-        .verify-btn-outline { background: transparent; border: 2px solid #7ab929; color: #7ab929; padding: 6px 25px; border-radius: 6px; font-weight: 600; text-decoration: none; display: inline-block; transition: all 0.3s ease; }
-        .verify-btn-outline:hover { background: #7ab929; color: white; }
+        .verify-btn { background: #0f766e; color: white; border: none; padding: 8px 25px; border-radius: 6px; font-weight: 600; text-decoration: none; display: inline-block; transition: all 0.3s ease; }
+        .verify-btn:hover { background: #115e59; color: white; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(15, 118, 110,0.3); }
+        .verify-btn-outline { background: transparent; border: 2px solid #0f766e; color: #0f766e; padding: 6px 25px; border-radius: 6px; font-weight: 600; text-decoration: none; display: inline-block; transition: all 0.3s ease; }
+        .verify-btn-outline:hover { background: #0f766e; color: white; }
         .verify-btn-danger { background: #dc3545; color: white; border: none; padding: 6px 20px; border-radius: 6px; font-weight: 600; text-decoration: none; display: inline-block; transition: all 0.3s ease; font-size: 13px; }
         .verify-btn-danger:hover { background: #c82333; color: white; }
-        .role-badge { background: #7ab929; color: white; padding: 4px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+        .role-badge { background: #0f766e; color: white; padding: 4px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; }
         .header-verification { display: flex; align-items: center; gap: 10px; }
         
         /* Multiple Docs Grid */
@@ -337,7 +337,7 @@ $review_count = (int)$stmt->fetchColumn();
         }
         .security-content .form-label { font-weight: 600; font-size: 13px; color: var(--th-text-2); }
         .security-content .form-control { border-radius: 6px; border: 2px solid var(--th-border); padding: 12px 15px; }
-        .security-content .form-control:focus { border-color: #7ab929; box-shadow: 0 0 0 0.2rem rgba(122,185,41,0.15); }
+        .security-content .form-control:focus { border-color: #0f766e; box-shadow: 0 0 0 0.2rem rgba(15, 118, 110,0.15); }
         .btn-security { background: #1a1a2e; color: white; border: none; padding: 10px 30px; border-radius: 6px; font-weight: 600; transition: all 0.3s ease; }
         .btn-security:hover { background: #0d0d1a; color: white; }
         .logout-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 16px 20px; border-radius: 6px; border: 1px solid rgba(220,53,69,0.35); background: rgba(220,53,69,0.06); color: #dc3545; font-weight: 700; text-decoration: none; transition: background 0.2s ease; }
@@ -351,17 +351,17 @@ $review_count = (int)$stmt->fetchColumn();
         /* ===== Visual refresh (shared by client & worker profile) ===== */
         .profile-container { padding: 0 16px; }
         .profile-card { border: 1px solid var(--th-border); box-shadow: 0 10px 30px rgba(0,0,0,0.06); animation: pfIn 0.35s ease both; }
-        .profile-header { background: linear-gradient(135deg, #5a9216 0%, #7ab929 55%, #9ccc3c 100%); overflow: hidden; }
+        .profile-header { background: linear-gradient(135deg, #115e59 0%, #0f766e 55%, #2dd4bf 100%); overflow: hidden; }
         .profile-header::after {
             content: "\f007"; font-family: "Font Awesome 6 Free"; font-weight: 900;
             position: absolute; right: 40px; top: -24px; font-size: 170px;
             color: rgba(255,255,255,0.08); transform: rotate(-10deg); pointer-events: none;
         }
         .profile-header > * { position: relative; z-index: 1; }
-        .profile-avatar { border-color: var(--th-surface); box-shadow: 0 0 0 4px rgba(122,185,41,0.25), 0 6px 18px rgba(0,0,0,0.15); }
+        .profile-avatar { border-color: var(--th-surface); box-shadow: 0 0 0 4px rgba(15, 118, 110,0.25), 0 6px 18px rgba(0,0,0,0.15); }
         .profile-avatar-wrapper .camera-btn { border-color: var(--th-surface); }
-        .role-badge { background: rgba(122,185,41,0.14); color: #5a9216; }
-        html[data-bs-theme="dark"] .role-badge { color: #b5e06a; }
+        .role-badge { background: rgba(15, 118, 110,0.14); color: #115e59; }
+        html[data-bs-theme="dark"] .role-badge { color: #5eead4; }
 
         .edit-form .edit-btn { margin-top: 0; }
         .section-heading {
@@ -369,7 +369,7 @@ $review_count = (int)$stmt->fetchColumn();
             margin: 28px 0 0; font-size: 12px; font-weight: 700;
             text-transform: uppercase; letter-spacing: 0.6px; color: var(--th-muted);
         }
-        .section-heading i { color: #7ab929; }
+        .section-heading i { color: #0f766e; }
         .section-heading::after { content: ""; flex: 1; height: 1px; background: var(--th-border); }
         .section-heading + .info-grid { margin-top: 12px; }
 
@@ -380,7 +380,7 @@ $review_count = (int)$stmt->fetchColumn();
             transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
             animation: pfIn 0.35s ease both;
         }
-        .info-item:hover { background: var(--th-surface); border-color: rgba(122,185,41,0.45); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.05); }
+        .info-item:hover { background: var(--th-surface); border-color: rgba(15, 118, 110,0.45); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.05); }
         .info-item:nth-child(2) { animation-delay: 40ms; } .info-item:nth-child(3) { animation-delay: 80ms; }
         .info-item:nth-child(4) { animation-delay: 120ms; } .info-item:nth-child(5) { animation-delay: 160ms; }
         .info-item:nth-child(n+6) { animation-delay: 200ms; }
@@ -388,13 +388,13 @@ $review_count = (int)$stmt->fetchColumn();
         .info-item .label i {
             width: 24px; height: 24px; border-radius: 8px; flex-shrink: 0;
             display: inline-flex; align-items: center; justify-content: center;
-            background: rgba(122,185,41,0.12); color: #7ab929; font-size: 11px; margin-right: 8px;
+            background: rgba(15, 118, 110,0.12); color: #0f766e; font-size: 11px; margin-right: 8px;
         }
         .info-item .value { margin-top: 6px; padding-left: 32px; }
-        .info-item .value .skill-badge { background: rgba(122,185,41,0.12); color: #5a9216; }
-        html[data-bs-theme="dark"] .info-item .value .skill-badge { color: #b5e06a; }
+        .info-item .value .skill-badge { background: rgba(15, 118, 110,0.12); color: #115e59; }
+        html[data-bs-theme="dark"] .info-item .value .skill-badge { color: #5eead4; }
 
-        .verification-section { background: var(--th-surface); border: 1px solid var(--th-border); border-left: 4px solid #7ab929; }
+        .verification-section { background: var(--th-surface); border: 1px solid var(--th-border); border-left: 4px solid #0f766e; }
         .verification-section.unverified { border-left-color: #ffc107; }
         .verification-section.pending { border-left-color: #17a2b8; }
 
@@ -408,8 +408,8 @@ $review_count = (int)$stmt->fetchColumn();
             .info-item:hover { transform: none; }
         }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
 
@@ -487,7 +487,7 @@ $review_count = (int)$stmt->fetchColumn();
             if($user['is_verified']) {
                 $verification_status = 'verified';
                 $verification_icon = 'fa-shield-alt';
-                $verification_color = '#7ab929';
+                $verification_color = '#0f766e';
                 $verification_title = '✅ Your account is verified';
                 $verification_desc = 'You have been verified. This helps build trust with clients and increases your chances of getting hired.';
                 $verification_action = '<span class="text-success"><i class="fas fa-check-circle me-1"></i> Verified</span>';
@@ -813,7 +813,7 @@ $review_count = (int)$stmt->fetchColumn();
                     </div>
                     
                     <div class="upload-zone" id="verifyUploadZone" style="padding: 30px 20px;">
-                        <i class="fas fa-file-upload" style="font-size: 40px; color: #7ab929; margin-bottom: 10px;"></i>
+                        <i class="fas fa-file-upload" style="font-size: 40px; color: #0f766e; margin-bottom: 10px;"></i>
                         <p><strong>Click to select multiple files</strong></p>
                         <input type="file" name="verification_docs[]" id="verificationDocsInput" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" multiple style="display:none;" required>
                         <button type="button" class="btn-upload" id="triggerVerifyUpload"><i class="fas fa-upload me-2"></i> Choose Files</button>

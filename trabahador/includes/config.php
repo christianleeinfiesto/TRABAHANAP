@@ -29,7 +29,14 @@ define('BASE_URL', '/trabahador/');
 // TEXTBEE_DEVICE_ID is optional: leave it empty to send from your default phone.
 define('TEXTBEE_API_KEY', 'txb_B3b5rEZgXDsHL1oJI4ptizh3tIQUMhCD');
 define('TEXTBEE_DEVICE_ID', '');
+
+// Login two-factor verification: after the password, a 6-digit code is texted (via textbee).
+// Accounts without a valid PH mobile number skip the code. Set to false to turn it off.
+define('SMS_2FA_ENABLED', true);
+
+// DEMO BACKUP: when true, registration and login codes are ALSO shown on screen, so nobody gets
+// stuck if the SMS phone has no load, signal or internet. Turn OFF (false) for real use.
+define('SMS_DEMO_SHOW_CODE', false);
 // Load all helper functions automatically
 require_once __DIR__ . '/functions.php';
-require_once __DIR__ . '/supabase.php';
 ?>

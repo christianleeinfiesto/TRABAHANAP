@@ -64,17 +64,17 @@ $unread_count = getUnreadNotifications($pdo, $user_id);
         .notif-panel h4 { margin: 0; }
         .notification-item { background: var(--th-surface); border: 1px solid var(--th-border); }
         .notification-item { transition: all 0.3s ease; border-left: 4px solid transparent; }
-        .notification-item.unread { background-color: var(--th-brand-soft); border-left-color: #7ab929; }
+        .notification-item.unread { background-color: var(--th-brand-soft); border-left-color: #0f766e; }
         .notification-item:hover { background-color: var(--th-surface-2); }
         .notification-item.clickable { position: relative; cursor: pointer; }
-        .notification-item.clickable:hover { border-color: rgba(122,185,41,0.6); box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+        .notification-item.clickable:hover { border-color: rgba(15, 118, 110,0.6); box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
         .notification-item .mark-btn { position: relative; z-index: 2; }   /* stays clickable above the card link */
         .notification-badge { font-size: 12px; padding: 3px 8px; border-radius: 6px; }
         .notification-time { font-size: 12px; color: var(--th-muted); }
         .type-badge { font-size: 11px; padding: 2px 8px; border-radius: 6px; }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
 

@@ -126,15 +126,15 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     <link rel="stylesheet" href="../../assets/css/style.css">
     <style>
         :root {
-            --brand: #7ab929;
-            --brand-dark: #5a9216;
-            --brand-light: #9ccc3c;
-            --brand-bg: #f1f8e6;
-            --brand-bg-soft: #f1f8e6;
+            --brand: #0f766e;
+            --brand-dark: #115e59;
+            --brand-light: #2dd4bf;
+            --brand-bg: #e6f4f1;
+            --brand-bg-soft: #e6f4f1;
         }
 
         .stat-card { border-radius: 6px; transition: 0.2s; cursor: pointer; }
-        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(122,185,41,0.15); }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(15, 118, 110,0.15); }
 
         .chart-card {
             border-radius: 6px;
@@ -164,12 +164,12 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
 
         /* Post job card */
         .post-job-card {
-            background: linear-gradient(135deg, #7ab929, #9ccc3c);
+            background: linear-gradient(135deg, #0f766e, #2dd4bf);
             color: #fff;
             border-radius: 6px;
             padding: 22px;
             text-align: center;
-            box-shadow: 0 4px 16px rgba(122,185,41,0.28);
+            box-shadow: 0 4px 16px rgba(15, 118, 110,0.28);
         }
 
         /* ---- Left sidebar under "Post New Job" ---- */
@@ -215,7 +215,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         }
         .t-blue  { background: rgba(78,115,223,0.14); color: #4e73df; }
         .t-gold  { background: rgba(246,194,62,0.18); color: #d69e00; }
-        .t-green { background: rgba(122,185,41,0.14); color: var(--brand); }
+        .t-green { background: rgba(15, 118, 110,0.14); color: var(--brand); }
         .todo-text { flex: 1; font-size: 13px; font-weight: 600; }
         .todo-num {
             min-width: 26px;
@@ -250,7 +250,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         .app-dot { width: 8px; height: 8px; border-radius: 50%; }
         .app-dot.s-pending  { background: #f6c23e; }
         .app-dot.s-accepted { background: #4e73df; }
-        .app-dot.s-booked   { background: #9ccc3c; }
+        .app-dot.s-booked   { background: #2dd4bf; }
         .app-dot.s-declined { background: #e74a3b; }
 
         .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -279,7 +279,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         html[data-bs-theme="dark"] .mini-empty { background: var(--th-surface-2); border-color: var(--th-border); color: var(--th-muted); }
         html[data-bs-theme="dark"] .jobs-empty { border-color: var(--th-border); }
         html[data-bs-theme="dark"] .jobs-empty h6 { color: var(--th-text); }
-        html[data-bs-theme="dark"] { --brand-bg: rgba(122,185,41,0.16); }
+        html[data-bs-theme="dark"] { --brand-bg: rgba(15, 118, 110,0.16); }
         .post-job-card .icon-circle {
             width: 56px; height: 56px;
             border-radius: 50%;
@@ -294,7 +294,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         .post-job-card p { font-size: 13px; opacity: 0.92; margin: 0 0 16px; line-height: 1.5; }
         .post-job-card .btn-post {
             background: var(--th-surface);
-            color: #9ccc3c;
+            color: #2dd4bf;
             border: none;
             padding: 10px 22px;
             border-radius: 6px;
@@ -306,7 +306,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         .post-job-card .btn-post:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0,0,0,0.2);
-            color: #7ab929;
+            color: #0f766e;
         }
 
         /* My job posts panel */
@@ -388,8 +388,8 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         }
 
         /* Section color themes */
-        .mini-open        .ms-icon { background: linear-gradient(135deg, #7ab929, #9ccc3c); }
-        .mini-open        .ms-count { background: #f1f8e6; color: #9ccc3c; }
+        .mini-open        .ms-icon { background: linear-gradient(135deg, #0f766e, #2dd4bf); }
+        .mini-open        .ms-count { background: #e6f4f1; color: #2dd4bf; }
         .mini-in_progress .ms-icon { background: linear-gradient(135deg, #f6c23e, #e0a800); }
         .mini-in_progress .ms-count { background: #fff5d6; color: #b38600; }
         .mini-completed   .ms-icon { background: linear-gradient(135deg, #4e73df, #224abe); }
@@ -417,9 +417,9 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         }
         .postcard:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(122,185,41,0.15);
+            box-shadow: 0 6px 18px rgba(15, 118, 110,0.15);
         }
-        .postcard.status-open        { border-top-color: #9ccc3c; }
+        .postcard.status-open        { border-top-color: #2dd4bf; }
         .postcard.status-in_progress { border-top-color: #f6c23e; }
         .postcard.status-completed   { border-top-color: #4e73df; }
         .postcard.status-cancelled   { border-top-color: #e74a3b; }
@@ -435,7 +435,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             text-transform: uppercase;
             letter-spacing: 0.3px;
         }
-        .status-open        .status-pill { background: #f1f8e6; color: #9ccc3c; }
+        .status-open        .status-pill { background: #e6f4f1; color: #2dd4bf; }
         .status-in_progress .status-pill { background: #fff5d6; color: #b38600; }
         .status-completed   .status-pill { background: #e7ecff; color: #4e73df; }
         .status-cancelled   .status-pill { background: #fde8e6; color: #e74a3b; }
@@ -536,8 +536,8 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         .jobs-empty h6 { color: #4a5568; font-weight: 700; margin-bottom: 4px; }
         .jobs-empty p { color: var(--th-muted); font-size: 13px; margin: 0; }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top shadow-sm">
@@ -790,10 +790,10 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                 datasets: [{
                     label: 'Jobs Posted',
                     data: <?= json_encode($job_data) ?>,
-                    borderColor: '#7ab929',
-                    backgroundColor: 'rgba(122,185,41,0.12)',
+                    borderColor: '#0f766e',
+                    backgroundColor: 'rgba(15, 118, 110,0.12)',
                     tension: 0.3, fill: true, pointRadius: 3,
-                    pointBackgroundColor: '#7ab929'
+                    pointBackgroundColor: '#0f766e'
                 }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
@@ -803,7 +803,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             type: 'doughnut',
             data: {
                 labels: ['Open', 'In Progress', 'Completed', 'Cancelled'],
-                datasets: [{ data: <?= json_encode($job_status_counts) ?>, backgroundColor: ['#9ccc3c', '#f6c23e', '#7ab929', '#e74a3b'], borderWidth: 0 }]
+                datasets: [{ data: <?= json_encode($job_status_counts) ?>, backgroundColor: ['#2dd4bf', '#f6c23e', '#0f766e', '#e74a3b'], borderWidth: 0 }]
             },
             options: { responsive: true, maintainAspectRatio: false,
                 plugins: { legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 12 } } }, cutout: '60%' }
@@ -813,7 +813,7 @@ while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             data: {
                 labels: <?= json_encode($category_labels) ?>,
                 datasets: [{ label: 'Jobs', data: <?= json_encode($category_data) ?>,
-                    backgroundColor: ['#7ab929', '#9ccc3c', '#36b9cc', '#f6c23e', '#e74a3b'], borderRadius: 6, maxBarThickness: 45 }]
+                    backgroundColor: ['#0f766e', '#2dd4bf', '#36b9cc', '#f6c23e', '#e74a3b'], borderRadius: 6, maxBarThickness: 45 }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
                 scales: { y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } } }

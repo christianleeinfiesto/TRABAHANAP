@@ -7,6 +7,53 @@ function smsConfigured() {
     return defined('TEXTBEE_API_KEY') && TEXTBEE_API_KEY !== '';
 }
 
+// ============================================================
+// LOGIN 2FA – one-time code sent by SMS (textbee)
+// ============================================================
+
+/** True when SMS login codes are switched on (SMS_2FA_ENABLED in config.php) and textbee is set up. */
+function smsTwoFactorEnabled() {
+    return defined('SMS_2FA_ENABLED') && SMS_2FA_ENABLED && smsConfigured();
+}
+
+/** True when codes should also be shown on screen (SMS_DEMO_SHOW_CODE in config.php). */
+function smsDemoShowCode() {
+    return defined('SMS_DEMO_SHOW_CODE') && SMS_DEMO_SHOW_CODE;
+}
+
+/** True when the number looks like a PH mobile number that can receive SMS (09XXXXXXXXX or +639XXXXXXXXX). */
+function isPhMobile($phone) {
+    return (bool)preg_match('/^(09|\+639|639)\d{9}$/', preg_replace('/[\s-]/', '', (string)$phone));
+}
+
+/** 0912*****89 style mask for showing where a code was sent. */
+function maskPhone($phone) {
+    $d = preg_replace('/\D/', '', (string)$phone);
+    if (str_starts_with($d, '63')) $d = '0' . substr($d, 2);
+    return strlen($d) >= 7 ? substr($d, 0, 4) . str_repeat('*', strlen($d) - 6) . substr($d, -2) : $d;
+}
+
+/**
+ * Create a 6-digit login code, keep only its hash in the session's pending_2fa, and text it.
+ * Returns true when textbee accepted the SMS.
+ */
+function sendLoginCode($phone) {
+    $code = (string)random_int(100000, 999999);
+    $_SESSION['pending_2fa']['code_hash'] = password_hash($code, PASSWORD_DEFAULT);
+    $_SESSION['pending_2fa']['code_expires'] = time() + 300;   // 5 minutes
+    $_SESSION['pending_2fa']['sent_at'] = time();
+    $_SESSION['pending_2fa']['demo_code'] = smsDemoShowCode() ? $code : null;
+    $sent = sendSMS($phone, "Your TrabaHanap login code is: $code. Valid for 5 minutes. Do not share this code with anyone.");
+    return $sent || smsDemoShowCode();   // demo backup: the code is shown on screen even if the SMS failed
+}
+
+/** Check a typed login code against the pending one. */
+function checkLoginCode($code) {
+    $p = $_SESSION['pending_2fa'] ?? null;
+    if (!$p || empty($p['code_hash']) || ($p['code_expires'] ?? 0) < time()) return false;
+    return password_verify((string)$code, $p['code_hash']);
+}
+
 /**
  * Send an SMS through textbee (https://textbee.dev), which sends it from an Android phone
  * running the textbee app, using that phone's SIM and load.

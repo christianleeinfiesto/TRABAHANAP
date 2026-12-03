@@ -97,10 +97,10 @@ $status_meta = [
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --brand: #7ab929; --brand-dark: #5a9216; --brand-soft: #f1f8e6;
+            --brand: #0f766e; --brand-dark: #115e59; --brand-soft: #e6f4f1;
             --pending: #f0ad4e; --pending-soft: #fff6e6;
             --accepted: #0dcaf0; --accepted-soft: #e7f9fd;
-            --booked: #7ab929; --booked-soft: #f1f8e6;
+            --booked: #0f766e; --booked-soft: #e6f4f1;
             --declined: #dc3545; --declined-soft: #fdecee;
             --ink: #1a1a2e; --muted: #6c757d; --line: #e9ecef;
         }
@@ -108,7 +108,7 @@ $status_meta = [
         .page { max-width: 1100px; }
 
         /* Header */
-        .page-header { background: linear-gradient(135deg, #7ab929, #9ccc3c); color: white; border-radius: 6px; padding: 28px 30px; position: relative; overflow: hidden; }
+        .page-header { background: linear-gradient(135deg, #0f766e, #2dd4bf); color: white; border-radius: 6px; padding: 28px 30px; position: relative; overflow: hidden; }
         .page-header::after { content: ''; position: absolute; right: -40px; top: -40px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,0.08); }
         .page-header h3 { font-weight: 700; margin: 0; }
         .page-header p { margin: 4px 0 0; opacity: 0.9; }
@@ -152,7 +152,7 @@ $status_meta = [
         .search { position: relative; width: 280px; max-width: 100%; }
         .search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
         .search input { border-radius: 6px; border: 2px solid var(--th-border); padding: 8px 15px 8px 38px; font-size: 14px; width: 100%; }
-        .search input:focus { border-color: var(--brand); box-shadow: 0 0 0 0.2rem rgba(122,185,41,0.15); outline: none; }
+        .search input:focus { border-color: var(--brand); box-shadow: 0 0 0 0.2rem rgba(15, 118, 110,0.15); outline: none; }
 
         /* Application cards */
         .app-card { background: var(--th-surface); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); border-left: 5px solid var(--line); height: 100%; display: flex; flex-direction: column; transition: box-shadow 0.2s ease; }
@@ -218,8 +218,8 @@ $status_meta = [
             .meta { grid-template-columns: 1fr; }
         }
     </style>
-    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=7">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=2"></script>
+    <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
 </head>
 <body>
     <div class="container page mt-3">
