@@ -15,9 +15,10 @@ $stmt = $pdo->prepare("
     FROM job_requests j
     WHERE j.status = 'open'
     AND j.id NOT IN (SELECT job_id FROM job_matches WHERE worker_id = ?)
+    AND j.id NOT IN (SELECT job_id FROM job_invites WHERE worker_id = ? AND status = 'declined')
     ORDER BY j.created_at DESC
 ");
-$stmt->execute([$worker_id]);
+$stmt->execute([$worker_id, $worker_id]);
 $current_jobs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $current_ids = array_column($current_jobs, 'id');
 $current_count = count($current_ids);

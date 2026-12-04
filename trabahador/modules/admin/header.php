@@ -7,7 +7,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
 // Admin name from session
 $admin_name = $_SESSION['full_name'] ?? 'Admin';
-$admin_initial = strtoupper(substr($admin_name, 0, 1));
+$admin_initial = mb_strtoupper(mb_substr($admin_name, 0, 1));
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -206,7 +206,8 @@ $admin_initial = strtoupper(substr($admin_name, 0, 1));
         <style><?= $page_css ?></style>
     <?php endif; ?>
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
+    <?php if (isset($page_head)) echo $page_head; /* extra <link>/<script> tags for one page */ ?>
 </head>
 <body>
     <!-- ===== SIDEBAR ===== -->
@@ -225,7 +226,7 @@ $admin_initial = strtoupper(substr($admin_name, 0, 1));
             <a href="categories.php" class="<?= $current_page == 'categories.php' ? 'active' : '' ?>">
                 <i class="fas fa-tags"></i> Categories
             </a>
-            <a href="verify_docs.php" class="<?= $current_page == 'verify_docs.php' ? 'active' : '' ?>">
+            <a href="verify_docs.php" class="<?= in_array($current_page, ['verify_docs.php', 'view_document.php'], true) ? 'active' : '' ?>">
                 <i class="fas fa-file-alt"></i> Verify Docs
             </a>
             <a href="complaints.php" class="<?= $current_page == 'complaints.php' ? 'active' : '' ?>">

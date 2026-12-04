@@ -911,7 +911,7 @@ function chatbotWorker($pdo, array $user, $msg) {
     if (cbHas($msg, 'my application', 'applications', 'applied', 'pending', 'declined', 'rejected', 'accepted', 'my job', 'hired', 'finished', 'done', 'completed', 'booked', 'booking')) {
         $s = $pdo->prepare("
             SELECT COALESCE(SUM(jm.status = 'pending'),0) AS pending,
-                   COALESCE(SUM(jm.status IN ('accepted','booked') AND j.status <> 'completed'),0) AS booked,
+                   COALESCE(SUM(jm.status IN ('accepted','booked') AND j.status NOT IN ('completed','cancelled')),0) AS booked,
                    COALESCE(SUM(jm.status IN ('accepted','booked') AND j.status = 'completed'),0) AS done,
                    COALESCE(SUM(jm.status = 'declined'),0) AS declined
             FROM job_matches jm JOIN job_requests j ON j.id = jm.job_id WHERE jm.worker_id = ?
@@ -934,7 +934,7 @@ function chatbotWorker($pdo, array $user, $msg) {
         $labels = ['pending' => 'pending', 'booked' => 'accepted', 'done' => 'finished', 'declined' => 'declined'];
         $cond = [
             'pending'  => "jm.status = 'pending'",
-            'booked'   => "jm.status IN ('accepted','booked') AND j.status <> 'completed'",
+            'booked'   => "jm.status IN ('accepted','booked') AND j.status NOT IN ('completed','cancelled')",
             'done'     => "jm.status IN ('accepted','booked') AND j.status = 'completed'",
             'declined' => "jm.status = 'declined'",
         ][$pick];

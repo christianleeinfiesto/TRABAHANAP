@@ -19,6 +19,16 @@ if (!isLoggedIn()) {
 $user_id = (int)$_SESSION['user_id'];
 $action = $_REQUEST['action'] ?? '';
 
+// Suspended or deleted accounts can't keep chatting from an old session
+$s = $pdo->prepare("SELECT is_banned FROM users WHERE id = ?");
+$s->execute([$user_id]);
+$banned = $s->fetchColumn();
+if ($banned === false || (int)$banned === 1) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Your account is suspended.']);
+    exit;
+}
+
 function formatMessage($m, $user_id) {
     return [
         'id'        => (int)$m['id'],

@@ -8,16 +8,11 @@ requireRole('client');
 $user = getUser($pdo, $_SESSION['user_id']);
 
 // Convert the stored JSON string into an array of documents
-$verification_docs_raw = $user['verification_docs'] ?? '';
-$docs = [];
-if (!empty($verification_docs_raw)) {
-    $decoded = json_decode($verification_docs_raw, true);
-    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-        $docs = $decoded;
-    } else {
-        $docs = [$verification_docs_raw]; // Fallback for old single string format
-    }
-}
+// (also accepts the old single-path format and cleans paths like "../../assets/…")
+$docs = getVerificationDocs($user['verification_docs'] ?? '');
+
+// Phone number confirmation pop-up: verify / resend / cancel (includes/phone_change.php)
+phoneChangeHandlePost($pdo, $user);
 
 // Handle profile update
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_profile'])) {
@@ -27,10 +22,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_profile'])) {
     $address = trim($_POST['address']);
     $language = in_array($_POST['language'] ?? '', ['English', 'Tagalog'], true) ? $_POST['language'] : 'English';
 
-    $stmt = $pdo->prepare("UPDATE users SET full_name = ?, phone = ?, address = ?, gender = ?, language = ? WHERE id = ?");
-    $stmt->execute([$full_name, $phone, $address, $gender, $language, $_SESSION['user_id']]);
+    // Everything except the phone number is saved right away
+    $stmt = $pdo->prepare("UPDATE users SET full_name = ?, address = ?, gender = ?, language = ? WHERE id = ?");
+    $stmt->execute([$full_name, $address, $gender, $language, $_SESSION['user_id']]);
 
-    $_SESSION['success'] = "Profile updated successfully!";
+    // A new phone number is only saved after the SMS code sent to it is entered
+    if ($phone !== '' && phoneChanged($user['phone'] ?? '', $phone)) {
+        $err = phoneChangeStart($pdo, $user['id'], $phone);
+        if ($err) $_SESSION['error'] = $err;
+        else $_SESSION['success'] = "Profile saved. Enter the code we texted to your new number to finish changing it.";
+    } else {
+        $_SESSION['success'] = "Profile updated successfully!";
+    }
     header("Location: profile.php");
     exit;
 }
@@ -100,12 +103,17 @@ if (isset($_GET['upload_photo']) && $_SERVER['REQUEST_METHOD'] == 'POST' && isse
     }
     $file_extension = strtolower(pathinfo($_FILES['profile_picture']['name'], PATHINFO_EXTENSION));
     $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif'];
-    if (in_array($file_extension, $allowed_extensions)) {
-        $new_filename = 'profile_' . $_SESSION['user_id'] . '.' . $file_extension;
+    if ($_FILES['profile_picture']['error'] !== UPLOAD_ERR_OK || $_FILES['profile_picture']['size'] > 5 * 1024 * 1024) {
+        $_SESSION['error'] = "The image could not be uploaded. Please use a file up to 5 MB.";
+    } elseif (in_array($file_extension, $allowed_extensions) && @getimagesize($_FILES['profile_picture']['tmp_name'])) {
+        // A new name each time, so browsers don't keep showing the old (cached) photo
+        $new_filename = 'profile_' . $_SESSION['user_id'] . '_' . time() . '.' . $file_extension;
         $target_file = $target_dir . $new_filename;
         if (move_uploaded_file($_FILES['profile_picture']['tmp_name'], $target_file)) {
+            $old_pic = $user['profile_picture'] ?? '';
             $stmt = $pdo->prepare("UPDATE users SET profile_picture = ? WHERE id = ?");
             $stmt->execute(['assets/uploads/profile/' . $new_filename, $_SESSION['user_id']]);
+            if ($old_pic && str_starts_with($old_pic, 'assets/uploads/profile/profile_') && is_file('../../' . $old_pic)) @unlink('../../' . $old_pic);
             $_SESSION['success'] = "Profile picture updated!";
         } else {
             $_SESSION['error'] = "Failed to upload image.";
@@ -140,7 +148,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['verification_docs']))
             if ($files['error'][$i] === UPLOAD_ERR_OK && !empty($files['name'][$i])) {
                 $ext = strtolower(pathinfo($files['name'][$i], PATHINFO_EXTENSION));
                 
-                if (in_array($ext, $allowed_extensions)) {
+                if ($files['size'][$i] > 5 * 1024 * 1024) {
+                    $_SESSION['error'] = "Each document can be at most 5 MB.";
+                    $upload_success = false; break;
+                } elseif (in_array($ext, $allowed_extensions)) {
                     $new_filename = 'client_verification_' . $_SESSION['user_id'] . '_' . time() . '_' . $i . '.' . $ext;
                     $target_file = $target_dir . $new_filename;
                     
@@ -156,7 +167,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_FILES['verification_docs']))
             }
         }
 
-        if ($upload_success && count($new_docs) > 0) {
+        if (!$upload_success) {
+            foreach ($new_docs as $saved) @unlink('../../' . $saved);   // don't leave half an upload behind
+            if (empty($_SESSION['error'])) $_SESSION['error'] = "A file could not be uploaded. Please try again (max 5 MB per file).";
+        } elseif (count($new_docs) > 0) {
             foreach ($docs as $old_doc) {
                 if (file_exists('../../' . $old_doc)) unlink('../../' . $old_doc);
             }
@@ -204,6 +218,7 @@ $review_count = (int)$stmt->fetchColumn();
     <title>My Profile – TrabaHanap</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <?= docViewerAssets() ?>
     <style>
         body { background: var(--th-bg); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .profile-container { max-width: 1000px; margin: 30px auto; }
@@ -339,6 +354,12 @@ $review_count = (int)$stmt->fetchColumn();
         html[data-bs-theme="dark"] .role-badge { color: #5eead4; }
 
         .edit-form .edit-btn { margin-top: 0; }
+        /* Pop-up footers (upload photo / submit documents): same size, same line */
+        .modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+        .modal-footer > * { margin: 0; }
+        .modal-footer .btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 24px; border-radius: 6px; font-weight: 600; }
+        .modal-footer .edit-btn { margin-top: 0; }
+        .modal-footer .edit-btn:disabled { background: #0f766e; color: #fff; opacity: 0.5; transform: none; box-shadow: none; }
         .section-heading {
             display: flex; align-items: center; gap: 10px;
             margin: 28px 0 0; font-size: 12px; font-weight: 700;
@@ -384,7 +405,7 @@ $review_count = (int)$stmt->fetchColumn();
         }
     </style>
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
 </head>
 <body>
 
@@ -488,20 +509,20 @@ $review_count = (int)$stmt->fetchColumn();
                             
                             <?php if (count($docs) > 0): ?>
                                 <div class="docs-grid">
-                                    <?php foreach ($docs as $doc): ?>
+                                    <?php foreach ($docs as $doc_i => $doc): ?>
                                         <?php 
                                             $file_ext = strtolower(pathinfo($doc, PATHINFO_EXTENSION)); 
                                             $file_name = basename($doc);
                                         ?>
                                         <div class="doc-item">
-                                            <?php if (in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif'])): ?>
-                                                <img src="../../<?= htmlspecialchars($doc) ?>" alt="Doc">
+                                            <?php if (in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])): ?>
+                                                <img src="<?= htmlspecialchars(docUrl($doc)) ?>" alt="Document <?= $doc_i + 1 ?>" style="cursor:zoom-in" <?= docViewerAttrs($docs, $doc_i, 'My verification documents') ?>>
                                             <?php else: ?>
-                                                <div class="pdf-icon"><i class="fas fa-file-pdf"></i></div>
+                                                <div class="pdf-icon" style="cursor:pointer" <?= docViewerAttrs($docs, $doc_i, 'My verification documents') ?>><i class="fas fa-file-<?= $file_ext === 'pdf' ? 'pdf' : (in_array($file_ext, ['doc', 'docx']) ? 'word' : 'alt') ?>"></i></div>
                                             <?php endif; ?>
-                                            <span class="doc-name" title="<?= $file_name ?>"><?= $file_name ?></span>
+                                            <span class="doc-name" title="<?= htmlspecialchars($file_name) ?>"><?= htmlspecialchars($file_name) ?></span>
                                             <div class="actions">
-                                                <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#viewDocModal<?= md5($doc) ?>">
+                                                <button type="button" class="btn btn-outline-success btn-sm" title="Preview" <?= docViewerAttrs($docs, $doc_i, 'My verification documents') ?>>
                                                     <i class="fas fa-eye"></i>
                                                 </button>
                                                 <a href="?delete_doc=1&file=<?= urlencode($doc) ?>" class="btn btn-outline-danger btn-sm" onclick="return confirm('Delete this document?')">
@@ -510,37 +531,7 @@ $review_count = (int)$stmt->fetchColumn();
                                             </div>
                                         </div>
 
-                                        <!-- Document Viewer Modal for each file -->
-                                        <div class="modal fade" id="viewDocModal<?= md5($doc) ?>" tabindex="-1">
-                                            <div class="modal-dialog modal-dialog-centered modal-md">
-                                                <div class="modal-content">
-                                                    <div class="modal-header bg-dark text-white">
-                                                        <h5 class="modal-title"><i class="fas fa-file-alt me-2"></i> Document Preview</h5>
-                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                                                    </div>
-                                                    <div class="modal-body p-0 doc-viewer-container">
-                                                        <?php if (in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif'])): ?>
-                                                            <img src="../../<?= htmlspecialchars($doc) ?>" alt="Verification Document">
-                                                        <?php elseif ($file_ext === 'pdf'): ?>
-                                                            <iframe src="../../<?= htmlspecialchars($doc) ?>"></iframe>
-                                                        <?php else: ?>
-                                                            <div class="text-white text-center w-100 mt-5">
-                                                                <i class="fas fa-file-archive fa-4x mb-3"></i>
-                                                                <h4>Preview Unavailable</h4>
-                                                                <p>This file type cannot be viewed directly.</p>
-                                                                <a href="../../<?= htmlspecialchars($doc) ?>" target="_blank" class="btn btn-light mt-2">
-                                                                    <i class="fas fa-download me-1"></i> Download File
-                                                                </a>
-                                                            </div>
-                                                        <?php endif; ?>
-                                                    </div>
-                                                    <div class="modal-footer bg-light">
-                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    <?php endforeach; ?>
+                                        <?php endforeach; ?>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -596,7 +587,8 @@ $review_count = (int)$stmt->fetchColumn();
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Phone</label>
-                            <input type="text" name="phone" class="form-control" value="<?= htmlspecialchars($user['phone'] ?? '') ?>">
+                            <input type="tel" name="phone" class="form-control" inputmode="tel" placeholder="09123456789" value="<?= htmlspecialchars($user['phone'] ?? '') ?>">
+                        <div class="form-text"><i class="fas fa-shield-halved me-1"></i>Changing your number? We'll text a code to the new number to confirm it.</div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Language</label>
@@ -817,5 +809,6 @@ $review_count = (int)$stmt->fetchColumn();
 </script>
 
 
+<?= phoneChangeModal($user['id']) ?>
 </body>
 </html>

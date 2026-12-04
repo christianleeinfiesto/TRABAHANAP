@@ -151,7 +151,7 @@ function reviewAvatar($picture, $name, $size = 56) {
     if (!empty($picture) && file_exists('../../' . $picture)) {
         return '<img src="../../' . htmlspecialchars($picture) . '" class="rv-avatar" style="' . $style . '" alt="">';
     }
-    $initial = strtoupper(mb_substr(trim($name ?? '') ?: '?', 0, 1));
+    $initial = mb_strtoupper(mb_substr(trim($name ?? '') ?: '?', 0, 1));
     $hue = abs(crc32($name ?? '')) % 360;
     return '<div class="rv-avatar rv-avatar-initial" style="' . $style . 'font-size:' . round($size * 0.4) . 'px;--hue:' . $hue . ';">'
         . htmlspecialchars($initial) . '</div>';
@@ -308,7 +308,7 @@ function reviewCard($name, $picture, $role_label, $role_icon, $r, $idx) {
         .rv-section-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--th-muted); margin: 26px 0 12px; }
     </style>
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
 </head>
 <body>
     <div class="container mt-3 mb-5">

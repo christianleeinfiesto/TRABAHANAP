@@ -181,7 +181,7 @@ function landingCategoryIcon($name) {
         }
     </style>
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
 </head>
 <body>
 
@@ -247,7 +247,7 @@ function landingCategoryIcon($name) {
                 ['fa-bolt',         'Fast Matching',    'Workers in the right category are notified the moment you post.'],
                 ['fa-star',         'Trust Scores',     'Ratings from real, completed jobs on both sides.'],
                 ['fa-comments',     'In-App Chat',      'Message your worker or client without sharing your number.'],
-                ['fa-lock',         'Secure Login',     'Optional email codes protect your account.'],
+                ['fa-lock',         'Verified Sign-up', 'Every new account confirms its mobile number with an SMS code.'],
             ] as [$icon, $title, $text]): ?>
                 <div class="col-6 col-md-4 col-lg adv">
                     <div class="circle-ico"><i class="fas <?= $icon ?>"></i></div>
@@ -563,6 +563,8 @@ function landingCategoryIcon($name) {
     document.addEventListener('DOMContentLoaded', function() {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.has('login') && urlParams.get('login') === '1') {
+            // e.g. sent here by an expired session: return to that page after logging in
+            document.getElementById('loginRedirect').value = urlParams.get('redirect') || '';
             const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
             loginModal.show();
             const newUrl = window.location.pathname;

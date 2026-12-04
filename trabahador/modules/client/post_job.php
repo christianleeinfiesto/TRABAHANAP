@@ -46,29 +46,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $stmt->execute([$client_id, $category_id, $title, $description, $required_workers, $preferred_date, $preferred_time, $estimated_days, $address, $budget]);
     $job_id = $pdo->lastInsertId();
 
-    $sql = "SELECT u.id, u.phone, u.full_name FROM users u
-            JOIN worker_profiles wp ON u.id = wp.user_id
-            WHERE u.role = 'worker' AND u.is_verified = 1 AND wp.service_category_id = ?";
-    $stmt2 = $pdo->prepare($sql);
-    $stmt2->execute([$category_id]);
-    $workers = $stmt2->fetchAll();
-
-    $matched_count = 0;
-    foreach ($workers as $worker) {
-        $pdo->prepare("INSERT INTO job_matches (job_id, worker_id, status) VALUES (?,?, 'pending')")->execute([$job_id, $worker['id']]);
-
-        notifyUser($pdo, $worker['id'], 'job_match',
-            'New Job Available: ' . $title,
-            "A new job matching your skills has been posted. Budget: ₱" . number_format($budget, 2) . " | Location: " . $address,
-            'modules/worker/view_job.php?id=' . (int)$job_id);
-
-        // Plain text only: a "₱" or emoji makes the SMS Unicode, which splits it into 2-3 texts
-        sendSMS($worker['phone'], "TrabaHanap: New job '" . mb_substr($title, 0, 40) . "' matching your skills. Budget: PHP " . number_format($budget, 2) . ". Open the app to view and apply.");
-        $matched_count++;
-    }
+    // Verified workers in this category get an in-app notification and an SMS on their
+    // registered number. They can reply YES/NO to the SMS (includes/job_sms.php) or apply in the app.
+    $matched_count = inviteWorkersToJob($pdo, $job_id);
 
     unset($_SESSION['cb_job_draft']);   // the assistant's draft has been used
-    $_SESSION['success'] = "Job posted! $matched_count worker(s) have been notified.";
+    $_SESSION['success'] = $matched_count
+        ? "Job posted! $matched_count verified worker(s) in this category were notified in the app and by SMS. They can reply YES to apply."
+        : "Job posted! There are no verified workers in this category yet, so no SMS was sent. Workers can still find your job in the app.";
     header("Location: my_jobs.php");
     exit;
 }
@@ -262,7 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
     </style>
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
 </head>
 <body>
 <?php

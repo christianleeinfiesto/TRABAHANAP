@@ -11,20 +11,15 @@ $user = getUser($pdo, $worker_id);
 
 // Handle applying to a job
 if (isset($_GET['apply']) && is_numeric($_GET['apply'])) {
-    $job_id = (int)$_GET['apply'];
-    $check = $pdo->prepare("SELECT id FROM job_matches WHERE job_id = ? AND worker_id = ?");
-    $check->execute([$job_id, $worker_id]);
-    if (!$check->fetch()) {
-        $stmt = $pdo->prepare("INSERT INTO job_matches (job_id, worker_id, status) VALUES (?, ?, 'pending')");
-        $stmt->execute([$job_id, $worker_id]);
-        $client = $pdo->prepare("SELECT client_id FROM job_requests WHERE id = ?");
-        $client->execute([$job_id]);
-        $client_id = $client->fetchColumn();
-        notifyUser($pdo, $client_id, 'booking_update', 'New Worker Applied', "A worker has applied to your job.",
-            'modules/client/job_details.php?id=' . $job_id . '#applicants');
+    $r = applyWorkerToJob($pdo, $worker_id, (int)$_GET['apply'], 'app');
+    if ($r['ok']) {
         $_SESSION['success'] = "Application submitted successfully!";
     } else {
-        $_SESSION['error'] = "You have already applied to this job.";
+        $_SESSION['error'] = match ($r['code']) {
+            'already' => "You have already applied to this job.",
+            'closed'  => "This job is no longer accepting applications.",
+            default   => "Job not found.",
+        };
     }
     header("Location: dashboard.php");
     exit;
@@ -37,10 +32,11 @@ $sql = "
     JOIN service_categories c ON j.category_id = c.id
     WHERE j.status = 'open'
     AND j.id NOT IN (SELECT job_id FROM job_matches WHERE worker_id = ?)
+    AND j.id NOT IN (SELECT job_id FROM job_invites WHERE worker_id = ? AND status = 'declined')
     ORDER BY j.created_at DESC
 ";
 $stmt = $pdo->prepare($sql);
-$stmt->execute([$worker_id]);
+$stmt->execute([$worker_id, $worker_id]);
 $available_jobs = $stmt->fetchAll();
 
 $current_ids = array_column($available_jobs, 'id');
@@ -108,7 +104,7 @@ $all_categories = $pdo->query("SELECT * FROM service_categories ORDER BY name")-
         .filter-badge { background:#0f766e; color:white; padding:2px 10px; border-radius: 6px; font-size:11px; margin-left:5px; }
             </style>
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-success sticky-top shadow-sm">
@@ -130,6 +126,21 @@ $all_categories = $pdo->query("SELECT * FROM service_categories ORDER BY name")-
         <?php endif; ?>
         <?php if(isset($_SESSION['error'])): ?>
             <div class="alert alert-danger"><?= $_SESSION['error']; unset($_SESSION['error']); ?></div>
+        <?php endif; ?>
+
+        <?php
+            // Job offers are texted only to verified workers who chose a service category
+            $s = $pdo->prepare("SELECT service_category_id FROM worker_profiles WHERE user_id = ?");
+            $s->execute([$worker_id]);
+            $has_category = (bool)$s->fetchColumn();
+        ?>
+        <?php if (!$has_category): ?>
+            <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <span><i class="fas fa-sms me-1"></i> <strong>Choose your service category</strong> to receive job offers by SMS on <?= htmlspecialchars($user['phone'] ?? 'your number') ?>.</span>
+                <a href="profile.php" class="btn btn-sm btn-warning">Set it in my profile</a>
+            </div>
+        <?php elseif (empty($user['is_verified'])): ?>
+            <div class="alert alert-info"><i class="fas fa-id-card me-1"></i> Job offers are texted to verified workers only. Upload your ID on your <a href="profile.php">profile</a> to get verified.</div>
         <?php endif; ?>
 
         <div class="d-flex justify-content-between align-items-center flex-wrap">
@@ -231,7 +242,7 @@ $all_categories = $pdo->query("SELECT * FROM service_categories ORDER BY name")-
                                 <div class="card-body">
                                     <h5 class="card-title job-title"><?= htmlspecialchars($job['title']) ?></h5>
                                     <h6 class="card-subtitle mb-2 text-muted job-category"><?= htmlspecialchars($job['category_name']) ?></h6>
-                                    <p class="card-text job-description"><?= substr(htmlspecialchars($job['description']), 0, 120) ?>...</p>
+                                    <p class="card-text job-description"><?= htmlspecialchars(mb_strimwidth($job['description'], 0, 120, '...')) ?></p>
                                     <ul class="list-unstyled small">
                                         <li><strong>Budget:</strong> ₱<span class="job-budget"><?= number_format($job['budget'], 2) ?></span></li>
                                         <li><strong>Workers needed:</strong> <?= $job['required_workers'] ?></li>

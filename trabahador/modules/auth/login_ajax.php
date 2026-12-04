@@ -87,13 +87,11 @@ $roleDashboard = 'modules/' . $role . '/dashboard.php';
 $finalRedirect = $roleDashboard;
 
 if (!empty($redirect)) {
-    // Allow only specific pages
-    $allowed_pages = ['view_job.php', 'dashboard.php', 'job_details.php', 'post_job.php', 'my_jobs.php', 'profile.php'];
-    foreach ($allowed_pages as $page) {
-        if (strpos($redirect, $page) !== false) {
-            $finalRedirect = ltrim($redirect, '/');
-            break;
-        }
+    // Only go back to a page inside this site that belongs to the user's role (or a shared page),
+    // e.g. "modules/worker/view_job.php?id=5". Full URLs and other roles' pages are ignored.
+    $path = ltrim(preg_replace('#^.*?(?=modules/)#', '', $redirect), '/');
+    if (preg_match('#^modules/(' . preg_quote($role, '#') . '|shared)/[a-z_]+\.php(\?[A-Za-z0-9_=&%.\-]*)?(\#[A-Za-z0-9_\-]*)?$#', $path)) {
+        $finalRedirect = $path;
     }
 }
 

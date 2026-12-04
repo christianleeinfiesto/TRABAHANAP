@@ -4,24 +4,33 @@ require_once '../../includes/auth.php';
 requireLogin();
 requireRole('admin');
 
-// Handle approve/reject
-if (isset($_GET['approve'])) {
-    $id = (int)$_GET['approve'];
-    $pdo->prepare("UPDATE users SET is_verified=1 WHERE id=?")->execute([$id]);
-    if (function_exists('notifyUser')) {
+// Handle approve/reject (only for client/worker accounts that exist)
+if (isset($_GET['approve']) || isset($_GET['reject'])) {
+    $approve = isset($_GET['approve']);
+    $id = (int)($approve ? $_GET['approve'] : $_GET['reject']);
+    $s = $pdo->prepare("SELECT id, full_name, verification_docs FROM users WHERE id = ? AND role IN ('client', 'worker')");
+    $s->execute([$id]);
+    $target = $s->fetch(PDO::FETCH_ASSOC);
+
+    if (!$target) {
+        $_SESSION['error'] = "User not found.";
+    } elseif ($approve) {
+        $pdo->prepare("UPDATE users SET is_verified=1 WHERE id=?")->execute([$id]);
         notifyUser($pdo, $id, 'system', 'Verification Approved', 'Your account has been verified.', 'modules/{role}/profile.php');
-    }
-    $_SESSION['success'] = "User verified successfully.";
-    header("Location: verify_docs.php");
-    exit;
-}
-if (isset($_GET['reject'])) {
-    $id = (int)$_GET['reject'];
-    $pdo->prepare("UPDATE users SET verification_docs=NULL, is_verified=0 WHERE id=?")->execute([$id]);
-    if (function_exists('notifyUser')) {
+        logAdminAction($pdo, 'verify_user', $id, 'Approved verification of ' . $target['full_name']);
+        $_SESSION['success'] = "User verified successfully.";
+    } else {
+        // Remove the rejected ID files too, so they don't stay on the server
+        foreach (getVerificationDocs($target['verification_docs']) as $rel) {
+            $abs = realpath(__DIR__ . '/../../' . $rel);
+            $root = realpath(__DIR__ . '/../../assets/uploads');
+            if ($abs && $root && str_starts_with($abs, $root . DIRECTORY_SEPARATOR) && is_file($abs)) @unlink($abs);
+        }
+        $pdo->prepare("UPDATE users SET verification_docs=NULL, is_verified=0 WHERE id=?")->execute([$id]);
         notifyUser($pdo, $id, 'system', 'Verification Rejected', 'Your verification document was rejected. Please upload a valid ID.', 'modules/{role}/profile.php?open_verify=1');
+        logAdminAction($pdo, 'reject_verification', $id, 'Rejected verification documents of ' . $target['full_name']);
+        $_SESSION['success'] = "Document rejected and removed.";
     }
-    $_SESSION['success'] = "Document rejected and removed.";
     header("Location: verify_docs.php");
     exit;
 }

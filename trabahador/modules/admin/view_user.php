@@ -170,7 +170,7 @@ include 'header.php';
                 <div class="info-row">
                     <span class="info-label">Verification Docs:</span>
                     <span class="info-value">
-                        <a href="view_document.php?user=<?= (int)$user['id'] ?>" class="btn btn-sm btn-outline-primary">
+                        <a href="view_document.php?user=<?= (int)$user['id'] ?>&from=user" class="btn btn-sm btn-outline-primary">
                             <i class="fas fa-file-alt me-1"></i> View <?= count($vdocs) ?> Document<?= count($vdocs) > 1 ? 's' : '' ?>
                         </a>
                     </span>

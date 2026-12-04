@@ -11,24 +11,18 @@ if (!$job_id) {
     exit;
 }
 
-// Optionally check if this job matches worker's category
+// Same rules as the dashboard's "available jobs" list: any open job the worker
+// hasn't applied to or declined (the dashboard's filters narrow it by category)
 $worker_id = $_SESSION['user_id'];
-$profile = $pdo->prepare("SELECT service_category_id FROM worker_profiles WHERE user_id = ?");
-$profile->execute([$worker_id]);
-$profile_data = $profile->fetch(PDO::FETCH_ASSOC);
-$worker_category = $profile_data ? $profile_data['service_category_id'] : null;
-$category_filter = $worker_category ? "AND j.category_id = $worker_category" : "";
-
-// Fetch job, but only if it matches the worker's category (or if no category set)
-$sql = "
+$stmt = $pdo->prepare("
     SELECT j.*, c.name as category_name
     FROM job_requests j
     JOIN service_categories c ON j.category_id = c.id
     WHERE j.id = ? AND j.status = 'open'
-    $category_filter
-";
-$stmt = $pdo->prepare($sql);
-$stmt->execute([$job_id]);
+      AND j.id NOT IN (SELECT job_id FROM job_matches WHERE worker_id = ?)
+      AND j.id NOT IN (SELECT job_id FROM job_invites WHERE worker_id = ? AND status = 'declined')
+");
+$stmt->execute([$job_id, $worker_id, $worker_id]);
 $job = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$job) {
@@ -43,7 +37,7 @@ if (!$job) {
         <div class="card-body">
             <h5 class="card-title"><?= htmlspecialchars($job['title']) ?></h5>
             <h6 class="card-subtitle mb-2 text-muted"><?= htmlspecialchars($job['category_name']) ?></h6>
-            <p class="card-text"><?= substr(htmlspecialchars($job['description']), 0, 120) ?>...</p>
+            <p class="card-text"><?= htmlspecialchars(mb_strimwidth($job['description'], 0, 120, '...')) ?></p>
             <ul class="list-unstyled small">
                 <li><strong>Budget:</strong> ₱<?= number_format($job['budget'], 2) ?></li>
                 <li><strong>Workers needed:</strong> <?= $job['required_workers'] ?></li>

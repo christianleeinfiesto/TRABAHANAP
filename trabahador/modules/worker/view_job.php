@@ -36,19 +36,35 @@ $is_open = $job && $job['status'] === 'open';
 // Workers can see open jobs, plus any job they applied to (even after it closes)
 $not_found = !$job || (!$is_open && !$has_applied);
 
-// Handle Apply action
+// Job offer sent to this worker (SMS + notification) and their answer, if any
+$invite_status = null;
+if ($job) {
+    $stmt = $pdo->prepare("SELECT status FROM job_invites WHERE job_id = ? AND worker_id = ?");
+    $stmt->execute([$job_id, $worker_id]);
+    $invite_status = $stmt->fetchColumn() ?: null;
+}
+
+// Handle Apply action (same as replying YES to the SMS)
 if (!$not_found && $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['apply'])) {
-    if ($has_applied) {
-        $_SESSION['error'] = "You have already applied to this job.";
-    } elseif (!$is_open) {
-        $_SESSION['error'] = "This job is no longer accepting applications.";
-    } else {
-        $stmt = $pdo->prepare("INSERT INTO job_matches (job_id, worker_id, status) VALUES (?, ?, 'pending')");
-        $stmt->execute([$job_id, $worker_id]);
-        notifyUser($pdo, $job['client_id'], 'booking_update', 'New Worker Applied', "A worker has applied to your job: " . $job['title'],
-            'modules/client/job_details.php?id=' . (int)$job_id . '#applicants');
+    $r = applyWorkerToJob($pdo, $worker_id, $job_id, 'app');
+    if ($r['ok']) {
         $_SESSION['success'] = "Application submitted successfully!";
+    } else {
+        $_SESSION['error'] = $r['code'] === 'already' ? "You have already applied to this job." : "This job is no longer accepting applications.";
     }
+    header("Location: view_job.php?id=$job_id");
+    exit;
+}
+
+// Handle "Not interested" (same as replying NO to the SMS)
+if (!$not_found && $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['decline'])) {
+    $r = declineJobInvite($pdo, $worker_id, $job_id, 'app');
+    if ($r['ok']) {
+        $_SESSION['success'] = "You declined this job. It won't appear in your available jobs anymore.";
+        header("Location: dashboard.php");
+        exit;
+    }
+    $_SESSION['error'] = "You already applied to this job.";
     header("Location: view_job.php?id=$job_id");
     exit;
 }
@@ -126,8 +142,6 @@ $app_status_meta = [
         .fact .k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
         .fact .v { font-weight: 600; font-size: 15px; word-break: break-word; }
         .fact.full { grid-column: 1 / -1; }
-        .map-link { font-size: 13px; color: var(--brand); font-weight: 600; text-decoration: none; }
-        .map-link:hover { text-decoration: underline; }
         .description { font-size: 15px; line-height: 1.7; color: var(--th-text); white-space: pre-line; }
 
         /* Sidebar */
@@ -172,7 +186,7 @@ $app_status_meta = [
         }
     </style>
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
 </head>
 <body>
     <div class="container page mt-3">
@@ -240,7 +254,6 @@ $app_status_meta = [
                                 <div>
                                     <div class="k">Location</div>
                                     <div class="v"><?= htmlspecialchars($job['address']) ?></div>
-                                    <a class="map-link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=<?= urlencode($job['address']) ?>"><i class="fas fa-external-link-alt me-1"></i>Open in Google Maps</a>
                                 </div>
                             </div>
                         </div>
@@ -276,10 +289,20 @@ $app_status_meta = [
                             <div class="panel apply-panel state-open">
                                 <div class="big-ico"><i class="fas fa-paper-plane"></i></div>
                                 <h5>Interested in this job?</h5>
-                                <p>Apply now and the client will be notified right away.</p>
+                                <?php if ($invite_status === 'declined'): ?>
+                                    <p>You declined this job earlier. You can still apply if you changed your mind.</p>
+                                <?php else: ?>
+                                    <p>Apply now and the client will be notified right away.</p>
+                                <?php endif; ?>
                                 <form method="POST">
                                     <button type="submit" name="apply" class="btn btn-apply" onclick="return confirm('Apply to this job?')"><i class="fas fa-check me-2"></i>Apply Now</button>
+                                    <?php if ($invite_status !== 'declined'): ?>
+                                        <button type="submit" name="decline" class="btn btn-link btn-sm text-muted d-block mx-auto mt-2" onclick="return confirm('Decline this job? It will be hidden from your available jobs.')"><i class="fas fa-times me-1"></i>Not interested</button>
+                                    <?php endif; ?>
                                 </form>
+                                <?php if ($invite_status === 'sent'): ?>
+                                    <p class="small text-muted mt-2 mb-0"><i class="fas fa-sms me-1"></i>We also texted you this job. You can reply <strong>YES <?= (int)$job_id ?></strong> or <strong>NO <?= (int)$job_id ?></strong>.</p>
+                                <?php endif; ?>
                                 <div class="slots">
                                     <div><div class="n"><?= $applicants ?></div><div class="l">Applicants</div></div>
                                     <div><div class="n"><?= $slots_left ?></div><div class="l">Slots Left</div></div>

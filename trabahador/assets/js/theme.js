@@ -74,4 +74,17 @@
         setTimeout(function () { root.classList.add('theme-ready'); }, 50);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+    // 4. Pick up workers' SMS replies ("YES 123" / "NO 123") in the background while someone
+    //    is logged in (modules/ pages). The server only asks textbee every ~20 seconds.
+    var mi = location.pathname.indexOf('/modules/');
+    if (mi !== -1 && window.fetch) {
+        var syncUrl = location.pathname.slice(0, mi) + '/modules/shared/sms_sync.php';
+        var syncSms = function () {
+            if (document.hidden) return;
+            fetch(syncUrl, { credentials: 'same-origin', cache: 'no-store' }).catch(function () {});
+        };
+        setTimeout(syncSms, 1500);
+        setInterval(syncSms, 30000);
+    }
 })();

@@ -17,9 +17,9 @@ if (!in_array($status_filter, $allowed_filters, true)) $status_filter = 'all';
 $stmt = $pdo->prepare("
     SELECT COUNT(*) AS `all`,
            COALESCE(SUM(jm.status = 'pending'), 0) AS pending,
-           COALESCE(SUM(jm.status IN ('accepted','booked') AND j.status <> 'completed'), 0) AS booked,
+           COALESCE(SUM(jm.status IN ('accepted','booked') AND j.status NOT IN ('completed','cancelled')), 0) AS booked,
            COALESCE(SUM(jm.status IN ('accepted','booked') AND j.status = 'completed'), 0) AS done,
-           COALESCE(SUM(jm.status = 'declined'), 0) AS declined
+           COALESCE(SUM(jm.status = 'declined' OR (jm.status IN ('accepted','booked') AND j.status = 'cancelled')), 0) AS declined
     FROM job_matches jm JOIN job_requests j ON j.id = jm.job_id
     WHERE jm.worker_id = ?
 ");
@@ -49,11 +49,11 @@ $sql = "
 if ($status_filter === 'pending') {
     $sql .= " AND jm.status = 'pending'";
 } elseif ($status_filter === 'booked') {
-    $sql .= " AND jm.status IN ('accepted', 'booked') AND j.status <> 'completed'";
+    $sql .= " AND jm.status IN ('accepted', 'booked') AND j.status NOT IN ('completed', 'cancelled')";
 } elseif ($status_filter === 'done') {
     $sql .= " AND jm.status IN ('accepted', 'booked') AND j.status = 'completed'";
 } elseif ($status_filter === 'declined') {
-    $sql .= " AND jm.status = 'declined'";
+    $sql .= " AND (jm.status = 'declined' OR (jm.status IN ('accepted', 'booked') AND j.status = 'cancelled'))";   // incl. jobs the client cancelled
 }
 $sql .= " ORDER BY jm.matched_at DESC";
 
@@ -219,7 +219,7 @@ $status_meta = [
         }
     </style>
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
 </head>
 <body>
     <div class="container page mt-3">
@@ -303,7 +303,9 @@ $status_meta = [
                     $is_declined = $m['status'] === 'declined';
                     $is_accepted = in_array($m['status'], ['accepted', 'booked'], true);
                     $is_done     = $is_accepted && $m['job_status'] === 'completed';   // client marked the job completed
-                    $meta = $is_done ? $status_meta['done'] : ($status_meta[$m['status']] ?? $status_meta['pending']);
+                    $meta = $is_done ? $status_meta['done']
+                    : ($m['job_status'] === 'cancelled' ? ['label' => 'Job Cancelled', 'icon' => 'fa-ban', 'class' => 'declined']
+                    : ($status_meta[$m['status']] ?? $status_meta['pending']));
                     $my_rating = $my_ratings[$m['job_id']] ?? null;
                     $search_text = strtolower($m['title'] . ' ' . $m['category'] . ' ' . $m['address'] . ' ' . $m['client_name']);
                 ?>

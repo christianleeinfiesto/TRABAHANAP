@@ -129,9 +129,35 @@ function sendSMS($phone, $message) {
  * $link: page to open when the notification is clicked, relative to the project root
  * (e.g. "modules/client/job_details.php?id=5"). "{role}" is replaced with the viewer's role.
  */
-function notifyUser($pdo, $user_id, $type, $title, $content, $link = null) {
+function notifyUser($pdo, $user_id, $type, $title, $content, $link = null, $sms = null) {
     $stmt = $pdo->prepare("INSERT INTO notifications (user_id, type, title, content, link, is_read, created_at) VALUES (?, ?, ?, ?, ?, 0, NOW())");
-    return $stmt->execute([$user_id, $type, $title, $content, $link]);
+    $ok = $stmt->execute([$user_id, $type, $title, $content, $link]);
+
+    // Job notifications are also texted to the user's verified phone number
+    // (the number is confirmed by SMS code at sign-up and whenever it is changed).
+    // $sms = false: the caller already sends its own, more detailed SMS.
+    if ($ok && $sms !== false && in_array($type, ['job_match', 'booking_update'], true)) {
+        try {
+            notifyUserSms($pdo, $user_id, $title, $content);
+        } catch (Throwable $e) {
+            error_log('job SMS failed: ' . $e->getMessage());   // the in-app notification is already saved
+        }
+    }
+    return $ok;
+}
+
+/** Text a job notification ("TrabaHanap: <title>. <content>") as one 160-character SMS. */
+function notifyUserSms($pdo, $user_id, $title, $content) {
+    $s = $pdo->prepare("SELECT phone, is_banned FROM users WHERE id = ?");
+    $s->execute([$user_id]);
+    $u = $s->fetch(PDO::FETCH_ASSOC);
+    if (!$u || (int)$u['is_banned'] === 1 || !isPhMobile($u['phone'] ?? '')) return false;
+
+    $head = 'TrabaHanap: ' . rtrim(smsPlain($title, 40), '.!') . '. ';
+    $tail = ' Open the app for details.';
+    $body = rtrim(smsPlain($content, max(20, 160 - strlen($head) - strlen($tail) - 1)), ' .');
+    if (!preg_match('/[!?]$/', $body)) $body .= '.';   // end the sentence before "Open the app…"
+    return sendSMS($u['phone'], $head . $body . $tail);
 }
 
 /**
@@ -227,6 +253,14 @@ function deleteUserAccount($pdo, $user_id, $admin_id, $reason = '') {
     if (!$user) return 'User not found.';
     if ($user_id === (int)$admin_id) return 'You cannot delete your own account.';
 
+    // Remember what to clean up after the rows are gone
+    $f = $pdo->prepare("SELECT verification_docs, profile_picture FROM users WHERE id = ?");
+    $f->execute([$user_id]);
+    $files_row = $f->fetch(PDO::FETCH_ASSOC) ?: [];
+    $r = $pdo->prepare("SELECT DISTINCT reviewee_id FROM ratings WHERE reviewer_id = ? AND reviewee_id <> ?");
+    $r->execute([$user_id, $user_id]);
+    $rated_users = $r->fetchAll(PDO::FETCH_COLUMN);
+
     try {
         $pdo->beginTransaction();
 
@@ -260,11 +294,36 @@ function deleteUserAccount($pdo, $user_id, $admin_id, $reason = '') {
         $pdo->prepare("INSERT INTO admin_logs (admin_id, action, details) VALUES (?, 'delete_user', ?)")
             ->execute([$admin_id, "Deleted {$user['role']} #{$user_id} {$user['full_name']} <{$user['email']}>" . ($reason !== '' ? ". Reason: $reason" : '')]);
 
+        $pdo->prepare("DELETE FROM sms_inbox WHERE user_id = ?")->execute([$user_id]);
         $pdo->commit();
-        return true;
     } catch (Exception $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         return 'The account could not be deleted: ' . $e->getMessage();
+    }
+
+    // Ratings this user gave are gone: recompute the trust scores they affected
+    foreach ($rated_users as $rid) updateTrustScore($pdo, $rid);
+
+    // Delete their uploaded ID documents and profile photo (Data Privacy Act: data is removed with the account)
+    $root = realpath(__DIR__ . '/../assets/uploads');
+    $paths = getVerificationDocs($files_row['verification_docs'] ?? '');
+    if (!empty($files_row['profile_picture'])) $paths[] = $files_row['profile_picture'];
+    foreach ($paths as $rel) {
+        $abs = realpath(__DIR__ . '/../' . ltrim(str_replace('\\', '/', $rel), './'));
+        if ($abs && $root && str_starts_with($abs, $root . DIRECTORY_SEPARATOR) && is_file($abs) && !str_contains(basename($abs), 'default')) {
+            @unlink($abs);
+        }
+    }
+    return true;
+}
+
+/** Record an admin action in admin_logs (the logged-in admin is the actor). */
+function logAdminAction($pdo, $action, $target_id, $details) {
+    try {
+        $pdo->prepare("INSERT INTO admin_logs (admin_id, action, details) VALUES (?, ?, ?)")
+            ->execute([(int)($_SESSION['user_id'] ?? 0), $action, "User #" . (int)$target_id . ": " . $details]);
+    } catch (Throwable $e) {
+        error_log('admin log failed: ' . $e->getMessage());
     }
 }
 
@@ -305,6 +364,32 @@ function getVerificationDocs($raw) {
         }
     }
     return array_values(array_unique($docs));
+}
+
+/**
+ * URL (from a page in modules/<role>/) for a stored document path such as
+ * "assets/uploads/verification/a b.png" → "../../assets/uploads/verification/a%20b.png".
+ */
+function docUrl($rel) {
+    // ID documents are private: served by modules/shared/document.php after an access check
+    return '../shared/document.php/' . implode('/', array_map('rawurlencode', explode('/', $rel)));
+}
+
+/**
+ * Attributes for a button that opens the shared document viewer (assets/js/docviewer.js).
+ * Already HTML-escaped: echo it straight into the tag.
+ */
+function docViewerAttrs(array $docs, $index = 0, $title = 'Verification documents') {
+    $urls = array_map('docUrl', array_values($docs));
+    return 'data-doc-viewer data-docs="' . htmlspecialchars(json_encode($urls, JSON_UNESCAPED_SLASHES), ENT_QUOTES) . '"'
+        . ' data-index="' . (int)$index . '" data-title="' . htmlspecialchars($title, ENT_QUOTES) . '"';
+}
+
+/** <link> + <script> tags for the shared document viewer. */
+function docViewerAssets() {
+    $base = defined('BASE_URL') ? BASE_URL : '/trabahador/';
+    return '<link rel="stylesheet" href="' . $base . 'assets/css/docviewer.css?v=2">'
+        . '<script src="' . $base . 'assets/js/docviewer.js?v=2" defer></script>';
 }
 
 /**

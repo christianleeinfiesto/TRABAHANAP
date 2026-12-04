@@ -9,7 +9,7 @@ require_once '../../includes/config.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/theme.css?v=8">
-    <script src="<?= BASE_URL ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= BASE_URL ?>assets/js/theme.js?v=5"></script>
 </head>
 <body class="bg-light">
 <div class="container my-5" style="max-width: 760px;">

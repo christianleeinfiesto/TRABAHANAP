@@ -7,7 +7,17 @@ function isLoggedIn() {
 
 function requireLogin() {
     if (!isLoggedIn()) {
-        header('Location: ' . BASE_URL . 'modules/auth/login.php');
+        // AJAX/JSON endpoints: answer 401 instead of redirecting to a page
+        $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+        if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest' || str_contains($accept, 'application/json')) {
+            http_response_code(401);
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'error' => 'Your session has expired. Please log in again.']);
+            exit;
+        }
+        // Login is a pop-up on the home page; come back to this page afterwards
+        $here = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' ? ($_SERVER['REQUEST_URI'] ?? '') : '';
+        header('Location: ' . BASE_URL . 'index.php?login=1' . ($here !== '' ? '&redirect=' . rawurlencode($here) : ''));
         exit;
     }
 

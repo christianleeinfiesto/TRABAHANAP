@@ -13,3 +13,23 @@
 2026-12-03 12:30:36 | TO: ********1234 | SKIPPED: no textbee API key in includes/config.php
 2026-12-03 12:30:38 | TO: ********1234 | FAILED: HTTP 401 | {"error":"Unauthorized","code":"AUTH_INVALID"} | 1230ms
 2026-12-03 12:30:38 | TO: *2345 | SKIPPED: not a valid PH mobile number
+2026-12-04 00:21:09 | TO: ********6789 | SENT: batch 6b1196f5aae8e9e89e1bae4a | 761ms
+2026-12-04 00:23:33 | TO: ********6789 | SENT: batch 6b119784aae8e9e89e1c19ad | 781ms
+2026-12-04 00:29:34 | TO: ********2917 | SENT: batch 6b1198eeaae8e9e89e1d2026 | 774ms
+2026-12-04 01:10:23 | TO: ********2917 | SENT: batch 6b11a27eaae8e9e89e257607 | 808ms
+2026-12-04 01:15:29 | TO: ********6789 | SENT: batch 6b11a3b0aae8e9e89e2731fe | 808ms
+2026-12-04 01:15:31 | TO: ********8939 | SENT: batch 6b11a3b2aae8e9e89e2755fa | 2327ms
+2026-12-04 01:38:17 | TO: ********1027 | SENT: batch 6b11a908aae8e9e89e2c3979 | 1175ms
+2026-12-04 08:10:12 | TO: ********7055 | SENT: batch 6b1204e42f4fdcb0da84e90d | 1706ms
+2026-12-04 08:10:14 | TO: ********4118 | SENT: batch 6b1204e52f4fdcb0da84ea9a | 1501ms
+2026-12-04 08:28:05 | TO: ********4513 | SENT: batch 6b1209142f4fdcb0da87a820 | 1694ms
+2026-12-04 09:59:40 | TO: ********7777 | SENT: batch 6b121e8c2f4fdcb0da9a712d | 1593ms
+2026-12-04 10:17:45 | TO: ********4513 | SENT: batch 6b1222c82f4fdcb0da9f9906 | 1329ms
+2026-12-04 10:39:10 | TO: ********4513 | SENT: batch 6b1227cd2f4fdcb0daa39620 | 786ms
+2026-12-04 10:43:27 | TO: ********4513 | SENT: batch 6b1228ce2f4fdcb0daa44581 | 794ms
+2026-12-04 10:43:47 | TO: ********4513 | SENT: batch 6b1228e32f4fdcb0daa452f4 | 772ms
+2026-12-04 10:44:31 | TO: ********4513 | SENT: batch 6b12290e2f4fdcb0daa47253 | 784ms
+2026-12-04 10:45:01 | TO: ********4513 | SENT: batch 6b12292c2f4fdcb0daa48484 | 870ms
+2026-12-04 10:45:31 | TO: ********4513 | SENT: batch 6b12294a2f4fdcb0daa4a8fa | 1013ms
+2026-12-04 10:46:01 | TO: ********2917 | SENT: batch 6b1229692f4fdcb0daa4bcec | 837ms
+2026-12-04 10:46:02 | TO: ********4513 | SENT: batch 6b1229692f4fdcb0daa4bdba | 734ms

@@ -14,13 +14,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $error = "Please enter a valid Philippine mobile number (e.g., 09123456789).";
     } else {
         // Check if phone already exists in the users table
-        $stmt = $pdo->prepare("SELECT id FROM users WHERE phone = ?");
-        $stmt->execute([$phone]);
-        if ($stmt->fetch()) {
+        // (format-insensitive: 0917… and +63917… are the same number)
+        if (phoneTakenByOther($pdo, $phone, 0)) {
             $error = "This phone number is already registered. Please login.";
+        } elseif (($_SESSION['reg_phone'] ?? '') === $phone && time() - (int)($_SESSION['reg_otp_sent_at'] ?? 0) < 60) {
+            // Same number submitted again within a minute: reuse the code already sent
+            header("Location: verify_register_otp.php");
+            exit;
         } else {
             // Generate OTP
-            $otp = rand(100000, 999999);
+            $otp = (string)random_int(100000, 999999);   // cryptographically secure
             $expires_at = date('Y-m-d H:i:s', strtotime('+5 minutes'));
 
             // Save to DB (Delete old ones for this phone first)
@@ -38,6 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 // Store in session and move to step 2
                 $_SESSION['reg_phone'] = $phone;
                 $_SESSION['reg_consent_at'] = date('Y-m-d H:i:s');
+                $_SESSION['reg_otp_sent_at'] = time();
+                $_SESSION['reg_otp_attempts'] = 0;
+                unset($_SESSION['reg_phone_verified']);   // a new number must be verified again
                 header("Location: verify_register_otp.php");
                 exit;
             }
@@ -52,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
 </head>
 <body class="bg-light">
     <div class="container mt-5" style="max-width: 400px;">

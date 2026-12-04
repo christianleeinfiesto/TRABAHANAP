@@ -64,11 +64,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['finalize'])) {
                     }
                 }
                 $pdo->prepare("UPDATE job_requests SET status = 'in_progress' WHERE id = ? AND client_id = ?")->execute([$job_id, $uid]);
+
+                // The job is no longer taking workers: close the other applications instead of leaving them pending
+                $s = $pdo->prepare("SELECT worker_id FROM job_matches WHERE job_id = ? AND status IN ('pending', 'accepted')");
+                $s->execute([$job_id]);
+                $not_selected = $s->fetchAll(PDO::FETCH_COLUMN);
+                $pdo->prepare("UPDATE job_matches SET status = 'declined' WHERE job_id = ? AND status IN ('pending', 'accepted')")->execute([$job_id]);
                 $pdo->commit();
 
                 foreach ($selected as $m) {
                     notifyUser($pdo, $m['worker_id'], 'booking_update', 'You are booked!', "You have been booked for the job \"{$job['title']}\".",
                         'modules/worker/view_job.php?id=' . (int)$job_id);
+                }
+                foreach ($not_selected as $wid) {
+                    notifyUser($pdo, $wid, 'booking_update', 'Application Declined', "The client has finished booking workers for \"{$job['title']}\". Your application was not selected this time.",
+                        'modules/worker/job_requests.php?status=declined');
                 }
                 $_SESSION['success'] = count($selected) . " worker(s) booked. The job is now in progress.";
             } catch (Exception $e) {
@@ -76,6 +86,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['finalize'])) {
                 $_SESSION['error'] = "Could not finalize the booking. Please try again.";
             }
         }
+    }
+    header("Location: job_details.php?id=$job_id");
+    exit;
+}
+
+// =============================================
+// CANCEL JOB (open or in progress): close applications and bookings, tell the workers
+// =============================================
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cancel_job'])) {
+    if (!in_array($job['status'], ['open', 'in_progress'], true)) {
+        $_SESSION['error'] = "Only open or in-progress jobs can be cancelled.";
+    } else {
+        $s = $pdo->prepare("SELECT worker_id, status FROM job_matches WHERE job_id = ? AND status <> 'declined'");
+        $s->execute([$job_id]);
+        $affected = $s->fetchAll(PDO::FETCH_KEY_PAIR);
+
+        $pdo->beginTransaction();
+        $pdo->prepare("UPDATE job_requests SET status = 'cancelled' WHERE id = ? AND client_id = ?")->execute([$job_id, $uid]);
+        $pdo->prepare("UPDATE job_matches SET status = 'declined' WHERE job_id = ? AND status IN ('pending', 'accepted')")->execute([$job_id]);
+        $pdo->prepare("UPDATE bookings SET status = 'cancelled' WHERE job_id = ? AND status IN ('confirmed', 'ongoing')")->execute([$job_id]);
+        $pdo->commit();
+
+        foreach ($affected as $wid => $st) {
+            notifyUser($pdo, $wid, 'booking_update', 'Job Cancelled', "The client cancelled the job \"{$job['title']}\"."
+                . ($st === 'booked' ? ' You no longer need to go to this job.' : ''),
+                'modules/worker/job_requests.php');
+        }
+        $_SESSION['success'] = "Job cancelled." . ($affected ? ' ' . count($affected) . ' worker(s) were notified.' : '');
     }
     header("Location: job_details.php?id=$job_id");
     exit;
@@ -150,7 +188,7 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
     <title>Job Details – TrabaHanap</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <?= docViewerAssets() ?>
     <style>
         :root { --brand: #0f766e; --brand-dark: #115e59; }
         body { background: var(--th-bg); }
@@ -339,7 +377,7 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
         .docx-content { background: #fff; color: #222; width: 100%; padding: 40px; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
     </style>
     <link rel="stylesheet" href="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/css/theme.css?v=8">
-    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=3"></script>
+    <script src="<?= defined('BASE_URL') ? BASE_URL : '/trabahador/' ?>assets/js/theme.js?v=5"></script>
 </head>
 <body>
     <div class="container page mt-3 mb-5">
@@ -379,6 +417,12 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
                     <a href="#rate-workers" class="btn btn-hero-light"><i class="fas fa-star me-1"></i> <?= $unrated_count ? 'Rate Workers' : 'Your Ratings' ?></a>
                 <?php endif; ?>
                 <a href="#applicants" class="btn btn-hero-ghost"><i class="fas fa-users me-1"></i> <?= count($matches) ?> Applicant<?= count($matches) != 1 ? 's' : '' ?></a>
+                <?php if (in_array($job['status'], ['open', 'in_progress'], true)): ?>
+                    <form method="POST" class="d-inline" onsubmit="return confirm('Cancel this job? Applicants and booked workers will be notified, and this cannot be undone.')">
+                        <input type="hidden" name="cancel_job" value="1">
+                        <button type="submit" class="btn btn-hero-ghost"><i class="fas fa-ban me-1"></i> Cancel Job</button>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -532,8 +576,8 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
                         <span class="a-pill <?= htmlspecialchars($m['status']) ?>"><?= ucfirst(htmlspecialchars($m['status'])) ?></span>
 
                         <div class="a-actions">
-                            <?php if (getVerificationDocs($m['verification_docs'])): ?>
-                                <button type="button" class="btn btn-sm btn-eye" data-bs-toggle="modal" data-bs-target="#docModal<?= $m['id'] ?>" title="Preview documents">
+                            <?php if ($wdocs = getVerificationDocs($m['verification_docs'])): ?>
+                                <button type="button" class="btn btn-sm btn-eye" title="Preview documents (<?= count($wdocs) ?>)" <?= docViewerAttrs($wdocs, 0, 'Documents: ' . $m['full_name']) ?>>
                                     <i class="fas fa-id-card"></i>
                                 </button>
                             <?php else: ?>
@@ -562,53 +606,6 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
                 <?php endif; ?>
             </form>
         </div>
-
-        <!-- Document modals (outside the form): every document the worker uploaded -->
-        <?php foreach ($matches as $m): ?>
-            <?php $wdocs = getVerificationDocs($m['verification_docs']); if (!$wdocs) continue; ?>
-            <div class="modal fade" id="docModal<?= $m['id'] ?>" tabindex="-1">
-                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
-                    <div class="modal-content">
-                        <div class="modal-header bg-dark text-white">
-                            <h5 class="modal-title"><i class="fas fa-file-alt me-2"></i> Documents: <?= htmlspecialchars($m['full_name']) ?> <small class="opacity-75">(<?= count($wdocs) ?>)</small></h5>
-                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                        </div>
-                        <div class="modal-body p-0 doc-preview-container" style="flex-direction: column; align-items: center; gap: 18px;">
-                            <?php foreach ($wdocs as $di => $d): ?>
-                                <?php
-                                    $file_ext  = strtolower(pathinfo($d, PATHINFO_EXTENSION));
-                                    $file_path = '../../' . implode('/', array_map('rawurlencode', explode('/', $d)));
-                                    $doc_key   = $m['id'] . '_' . $di;
-                                ?>
-                                <div class="w-100 text-center">
-                                    <div class="text-white-50 small mb-2">Document <?= $di + 1 ?> of <?= count($wdocs) ?> · <a href="<?= htmlspecialchars($file_path) ?>" target="_blank" rel="noopener" class="text-white">open in new tab</a></div>
-                                    <?php if (in_array($file_ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])): ?>
-                                        <img src="<?= htmlspecialchars($file_path) ?>" alt="Verification document <?= $di + 1 ?>">
-                                    <?php elseif ($file_ext === 'pdf'): ?>
-                                        <iframe src="<?= htmlspecialchars($file_path) ?>"></iframe>
-                                    <?php elseif (in_array($file_ext, ['doc', 'docx'])): ?>
-                                        <div id="loading_<?= $doc_key ?>" class="text-white text-center w-100 my-4">
-                                            <i class="fas fa-spinner fa-spin fa-2x mb-2"></i>
-                                            <div>Loading document…</div>
-                                        </div>
-                                        <div id="docx_container_<?= $doc_key ?>" class="docx-content" style="display: none;" data-docx="<?= htmlspecialchars($file_path) ?>" data-id="<?= $doc_key ?>"></div>
-                                    <?php else: ?>
-                                        <div class="text-white my-4">
-                                            <i class="fas fa-file-archive fa-3x mb-2"></i>
-                                            <p class="mb-2">This file type (<?= strtoupper(htmlspecialchars($file_ext)) ?>) can't be previewed.</p>
-                                            <a href="<?= htmlspecialchars($file_path) ?>" target="_blank" class="btn btn-light btn-sm"><i class="fas fa-download me-1"></i> Download</a>
-                                        </div>
-                                    <?php endif; ?>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        <?php endforeach; ?>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
@@ -644,20 +641,6 @@ $status_label = ucwords(str_replace('_', ' ', $job['status']));
             if (pickCount) pickCount.textContent = n;
             if (finalizeBtn) finalizeBtn.disabled = n === 0;
         }));
-
-        // Load .doc/.docx previews the first time their modal opens
-        document.querySelectorAll('[data-docx]').forEach(box => {
-            const modal = box.closest('.modal');
-            modal.addEventListener('show.bs.modal', function load() {
-                modal.removeEventListener('show.bs.modal', load);
-                const loading = document.getElementById('loading_' + box.dataset.id);
-                fetch(box.dataset.docx)
-                    .then(r => r.arrayBuffer())
-                    .then(buf => mammoth.convertToHtml({ arrayBuffer: buf }))
-                    .then(result => { loading.style.display = 'none'; box.innerHTML = result.value; box.style.display = 'block'; })
-                    .catch(() => { loading.innerHTML = '<p class="text-warning">Could not load the document. Try opening it in a new tab.</p>'; });
-            });
-        });
     </script>
 </body>
 </html>
